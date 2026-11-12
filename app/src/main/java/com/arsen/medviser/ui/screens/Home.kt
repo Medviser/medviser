@@ -20,16 +20,17 @@ import com.arsen.medviser.components.DashboardCard
 
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
+    val scrollState = rememberScrollState()
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(scrollState)
             .padding(
                 start = 12.dp,
                 top = 32.dp,
                 end = 12.dp,
                 bottom = 16.dp
-            )
-            .verticalScroll(rememberScrollState()),
+            ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
@@ -150,5 +151,6 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 )
             }
         }
+        Spacer(modifier = Modifier.height(80.dp))
     }
 }
