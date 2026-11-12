@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -15,6 +16,7 @@ import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import com.arsen.medviser.ui.theme.MedviserTheme
 import com.arsen.medviser.components.BottomNavbar
 import com.arsen.medviser.components.RandomQuestionBtn
+import com.arsen.medviser.ui.screens.HomeScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,7 +53,9 @@ fun MedviserApp() {
                 BottomNavbar()
             }
         ) { innerPadding ->
-            // Էկրանի բովանդակությունը
+            HomeScreen(
+                innerPadding = innerPadding
+            )
         }
     }
 }
