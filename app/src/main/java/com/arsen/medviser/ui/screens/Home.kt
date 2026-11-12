@@ -19,21 +19,19 @@ import com.arsen.medviser.R
 import com.arsen.medviser.components.DashboardCard
 
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier, innerPadding: PaddingValues) {
+fun HomeScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(
                 start = 12.dp,
-                top = 30.dp,
+                top = 32.dp,
                 end = 12.dp,
-                bottom = 15.dp
+                bottom = 16.dp
             )
-            .consumeWindowInsets(innerPadding)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 1. Վերնագիր և Պրոֆիլ
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -46,8 +44,6 @@ fun HomeScreen(modifier: Modifier = Modifier, innerPadding: PaddingValues) {
                     modifier = modifier
                 )
             }
-
-            // Օգտատիրոջ կլոր նկար/իկոնա
             Surface(
                 modifier = Modifier
                     .size(48.dp)
@@ -63,8 +59,6 @@ fun HomeScreen(modifier: Modifier = Modifier, innerPadding: PaddingValues) {
                 }
             }
         }
-
-        // 2. Առקדխման / Առաջընթացի քարտ (Progress Card)
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
@@ -117,8 +111,6 @@ fun HomeScreen(modifier: Modifier = Modifier, innerPadding: PaddingValues) {
                 }
             }
         }
-
-        // 3. 2x2 Ցանց (Grid) հիմնական բաժինների համար
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
