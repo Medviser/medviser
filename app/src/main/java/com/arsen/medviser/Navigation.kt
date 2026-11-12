@@ -5,9 +5,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.arsen.medviser.ui.screens.AchievementsScreen
+import com.arsen.medviser.ui.screens.HardQuestionsScreen
 import com.arsen.medviser.ui.screens.HomeScreen
 import com.arsen.medviser.ui.screens.ProfileScreen
 import com.arsen.medviser.ui.screens.QuestionsScreen
+import com.arsen.medviser.ui.screens.RandomQuestionScreen
 import com.arsen.medviser.ui.screens.ResourcesScreen
 import com.arsen.medviser.ui.screens.SettingsScreen
 import com.arsen.medviser.ui.screens.StatsScreen
@@ -36,6 +38,12 @@ fun Navigation(){
         }
         composable(route = Screen.ProfileScreen.route){
             ProfileScreen(navController = navController)
+        }
+        composable(route = Screen.HardestScreen.route) {
+            HardQuestionsScreen(navController = navController)
+        }
+        composable(route = Screen.RandomQuestionScreen.route){
+            RandomQuestionScreen(navController = navController)
         }
     }
 }

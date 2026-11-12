@@ -1,8 +1,14 @@
 package com.arsen.medviser.components
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +50,63 @@ fun ScreenHeader(title: String, navController: NavController) {
                     contentDescription = "User profile",
                     modifier = Modifier.size(24.dp)
                 )
+            }
+        }
+    )
+}
+
+@Composable
+fun ScreenHeaderWithSearch(
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    title: String, navController: NavController
+) {
+    var isSearchActive by remember { mutableStateOf(false) }
+
+    TopAppBar(
+        title = {
+            if (isSearchActive) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = onSearchQueryChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Որոնել ռեսուրսներ...") },
+                    leadingIcon = {
+                        Icon(painter = painterResource(R.drawable.ic_search), contentDescription = "Search Icon")
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    singleLine = true
+                )
+            } else {
+                Text(
+                    text = title,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        },
+        navigationIcon = {
+            IconButton(onClick = { navController.navigate(Screen.HomeScreen.route) }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_prev),
+                    contentDescription = "Վերադառնալ",
+                )
+            }
+        },
+        actions = {
+            if (isSearchActive) {
+                IconButton(onClick = {
+                    onSearchQueryChange("")
+                    isSearchActive = false
+                }) {
+                    Icon(painter = painterResource(R.drawable.ic_wrong), contentDescription = "Close Search")
+                }
+            } else {
+                IconButton(onClick = { isSearchActive = true }) {
+                    Icon(painter = painterResource(R.drawable.ic_search), contentDescription = "Open Search")
+                }
             }
         }
     )

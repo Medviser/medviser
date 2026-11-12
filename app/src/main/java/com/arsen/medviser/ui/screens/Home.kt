@@ -141,7 +141,7 @@ fun HomeScreen(navController: NavController) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     DashboardCard(
-                        title = "Ամենաբարդերը",
+                        title = "Ամենաբարդ հարցերը",
                         iconRes = R.drawable.ic_flame,
                         modifier = Modifier.weight(1f),
                         onClick = {navController.navigate(Screen.HardestScreen.route)}
