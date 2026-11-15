@@ -1,11 +1,15 @@
 package com.arsen.medviser
 
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.arsen.medviser.ui.screens.AboutScreen
 import com.arsen.medviser.ui.screens.AchievementsScreen
+import com.arsen.medviser.ui.screens.CategoriesScreen
+import com.arsen.medviser.ui.screens.QuestionListScreen
 import com.arsen.medviser.ui.screens.HardQuestionsScreen
 import com.arsen.medviser.ui.screens.HomeScreen
 import com.arsen.medviser.ui.screens.ProfileScreen
@@ -48,6 +52,24 @@ fun Navigation(){
         }
         composable(route = Screen.AboutScreen.route){
             AboutScreen(navController = navController)
+        }
+        composable(route = Screen.CategoryScreen.route) {
+            CategoriesScreen(navController = navController)
+        }
+        composable(
+            route = Screen.CategoryScreen.route + "/{category}",
+            arguments = listOf(
+                navArgument("category") {
+                    type = NavType.StringType
+                    defaultValue = "Բաժիններ"
+                    nullable = true
+                }
+            )
+        ){ entry ->
+            QuestionListScreen(
+                navController = navController,
+                name = entry.arguments?.getString("category")
+            )
         }
     }
 }

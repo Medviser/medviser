@@ -11,4 +11,12 @@ sealed class Screen(val route: String) {
     object RandomQuestionScreen: Screen("random-questions")
     object ProfileScreen: Screen("profile")
     object AboutScreen: Screen("about")
+    object CategoryScreen: Screen("categories")
+
+    fun withArgs(vararg args: String): String {
+        return buildString{
+            append(route)
+            args.forEach { arg -> append("/$arg") }
+        }
+    }
 }

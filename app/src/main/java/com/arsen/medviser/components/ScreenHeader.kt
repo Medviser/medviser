@@ -20,20 +20,24 @@ import com.arsen.medviser.R
 import com.arsen.medviser.Screen
 
 @Composable
-fun ScreenHeader(title: String, navController: NavController) {
+fun ScreenHeader(
+    title: String,
+    navController: NavController,
+    backRoute: String = Screen.HomeScreen.route
+) {
     val currentRoute = navController.currentBackStackEntry?.destination?.route
     TopAppBar(
         title = {
             Text(
                 text = title,
-                fontSize = 22.sp,
+                fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
                 overflow = TextOverflow.Ellipsis
             )
         },
         navigationIcon = {
-            IconButton(onClick = { navController.navigate(Screen.HomeScreen.route) }) {
+            IconButton(onClick = { navController.navigate(backRoute) }) {
                 Icon(
                     painter = painterResource(R.drawable.ic_prev),
                     contentDescription = "Վերադառնալ",
@@ -59,7 +63,9 @@ fun ScreenHeader(title: String, navController: NavController) {
 fun ScreenHeaderWithSearch(
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
-    title: String, navController: NavController
+    title: String,
+    navController: NavController,
+    backRoute: String = Screen.HomeScreen.route
 ) {
     var isSearchActive by remember { mutableStateOf(false) }
 
@@ -88,7 +94,7 @@ fun ScreenHeaderWithSearch(
             }
         },
         navigationIcon = {
-            IconButton(onClick = { navController.navigate(Screen.HomeScreen.route) }) {
+            IconButton(onClick = { navController.navigate(backRoute) }) {
                 Icon(
                     painter = painterResource(R.drawable.ic_prev),
                     contentDescription = "Վերադառնալ",

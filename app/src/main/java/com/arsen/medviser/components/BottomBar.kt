@@ -35,7 +35,7 @@ fun BottomNavbar(
             title = "Հարցեր",
             selectedIcon = R.drawable.ic_text_snippet_filled,
             unselectedIcon = R.drawable.ic_text_snippet_outlined,
-            route = Screen.QuestionScreen.route,
+            route = Screen.CategoryScreen.route,
             filled = false
         ),
         BottomNavigationItem(

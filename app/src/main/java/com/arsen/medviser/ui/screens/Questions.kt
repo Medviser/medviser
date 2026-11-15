@@ -31,12 +31,6 @@ fun QuestionsScreen(navController: NavController) {
     var isAnswerCorrect by remember { mutableStateOf(false) }
 
     Scaffold(
-        bottomBar = {
-            BottomNavbar(
-                navController = navController,
-                selectedItemIndex = 1,
-            )
-        },
         topBar = {
             ScreenHeader(title = "Հարցեր", navController = navController)
         },
