@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.arsen.medviser.ui.screens.AboutScreen
 import com.arsen.medviser.ui.screens.AchievementsScreen
 import com.arsen.medviser.ui.screens.HardQuestionsScreen
 import com.arsen.medviser.ui.screens.HomeScreen
@@ -44,6 +45,9 @@ fun Navigation(){
         }
         composable(route = Screen.RandomQuestionScreen.route){
             RandomQuestionScreen(navController = navController)
+        }
+        composable(route = Screen.AboutScreen.route){
+            AboutScreen(navController = navController)
         }
     }
 }

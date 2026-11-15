@@ -101,7 +101,7 @@ fun SettingsScreen(navController: NavController) {
                 onClick = { navController.navigate(Screen.AchievementScreen.route) }
             )
             SettingsItem(
-                title = "Ձեռքբերումներ",
+                title = "Վերլուծություն",
                 icon = painterResource(R.drawable.ic_chart),
                 onClick = { navController.navigate(Screen.StatsScreen.route) }
             )
@@ -137,9 +137,7 @@ fun SettingsScreen(navController: NavController) {
             SettingsItem(
                 title = "Հավելվածի մասին",
                 icon = painterResource(R.drawable.ic_info),
-                onClick = {
-                    // TODO: Բացել ինֆորմացիոն պատուհան կամ էկրան
-                }
+                onClick = { navController.navigate(Screen.AboutScreen.route) }
             )
             SettingsItem(
                 title = "Կիսվել հավելվածով",
