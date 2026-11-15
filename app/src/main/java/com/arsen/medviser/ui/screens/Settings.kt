@@ -3,17 +3,36 @@ package com.arsen.medviser.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.arsen.medviser.R
+import com.arsen.medviser.Screen
 import com.arsen.medviser.components.BottomNavbar
 import com.arsen.medviser.components.ScreenHeader
+import com.arsen.medviser.components.SettingsItem
 
 @Composable
 fun SettingsScreen(navController: NavController) {
     val scrollState = rememberScrollState()
+    var notificationsEnabled by remember { mutableStateOf(true) }
+    var darkModeEnabled by remember { mutableStateOf(false) }
     Scaffold(
         bottomBar = {
             BottomNavbar(
@@ -38,7 +57,111 @@ fun SettingsScreen(navController: NavController) {
                 .consumeWindowInsets(innerPadding),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // TODO: Սարքել կարգավորման բովանդակությունը
+            Spacer(modifier = Modifier.height(4.dp))
+            SettingsItem(
+                title = "Բաժանորդագրություն",
+                icon = painterResource(R.drawable.ic_subscription),
+                onClick = {
+                    // TODO: Բացել բաժանորդագրության էջ
+                }
+            )
+            SettingsItem(
+                title = "Լեզու",
+                icon = painterResource(R.drawable.ic_language),
+                onClick = {
+                    // TODO: Բացել լեզվի պատուհան կամ էկրան
+                }
+            )
+            SettingsItem(
+                title = "Հավելվածի ոճը",
+                icon = painterResource(R.drawable.ic_invert_colors),
+                onClick = {
+                    // TODO: Փոխել ոճը
+                }
+            )
+            SettingsItem(
+                title = "Ծանուցումներ",
+                icon = painterResource(R.drawable.ic_notifications),
+                trailingContent = {
+                    Switch(
+                        checked = notificationsEnabled,
+                        onCheckedChange = { notificationsEnabled = it }
+                    )
+                }
+            )
+            HorizontalDivider(thickness = 2.dp)
+            SettingsItem(
+                title = "Անձնական էջ",
+                icon = painterResource(R.drawable.ic_profile),
+                onClick = { navController.navigate(Screen.ProfileScreen.route) }
+            )
+            SettingsItem(
+                title = "Ձեռքբերումներ",
+                icon = painterResource(R.drawable.ic_trophy_filled),
+                onClick = { navController.navigate(Screen.AchievementScreen.route) }
+            )
+            SettingsItem(
+                title = "Ձեռքբերումներ",
+                icon = painterResource(R.drawable.ic_chart),
+                onClick = { navController.navigate(Screen.StatsScreen.route) }
+            )
+            SettingsItem(
+                title = "Փոխել գաղտնաբառը",
+                icon = painterResource(R.drawable.ic_lock),
+                onClick = {
+                    // TODO: Բացել փոխել գաղտնաբառը պատուհան կամ էկրան
+                }
+            )
+            SettingsItem(
+                title = "Ելք",
+                icon = painterResource(R.drawable.ic_logout),
+                onClick = {
+                    // TODO: Ելք հաշվից
+                }
+            )
+            HorizontalDivider(thickness = 2.dp)
+            SettingsItem(
+                title = "Գնահատել հավելվածը",
+                icon = painterResource(R.drawable.ic_star),
+                onClick = {
+                    // TODO: Բացել Play Store
+                }
+            )
+            SettingsItem(
+                title = "Կապ մեզ հետ",
+                icon = painterResource(R.drawable.ic_feedback),
+                onClick = {
+                    // TODO: Ուղարկել նամակ հեղինակին
+                }
+            )
+            SettingsItem(
+                title = "Հավելվածի մասին",
+                icon = painterResource(R.drawable.ic_info),
+                onClick = {
+                    // TODO: Բացել ինֆորմացիոն պատուհան կամ էկրան
+                }
+            )
+            SettingsItem(
+                title = "Կիսվել հավելվածով",
+                icon = painterResource(R.drawable.ic_share),
+                onClick = {
+                    // TODO: Գործարկել Share Intent
+                }
+            )
+            HorizontalDivider(thickness = 2.dp)
+            FilledTonalButton(
+                onClick = {
+                    // TODO: Ջնջել հաշիվը
+                },
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Ջնջել հաշիվը")
+            }
+            Spacer(modifier = Modifier.height(4.dp))
         }
     }
 }

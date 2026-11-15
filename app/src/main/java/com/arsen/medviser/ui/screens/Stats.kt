@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -32,10 +33,19 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.arsen.medviser.R
 import com.arsen.medviser.components.ScreenHeader
+import com.arsen.medviser.components.stats.TopicStatCard
+import com.arsen.medviser.components.stats.ActivityCalendarCard
 
 @Composable
 fun StatsScreen(navController: NavController){
     val scrollState = rememberScrollState()
+    val activityLevels = listOf(
+        0, 1, 3, 2, 0, 4, 1,
+        2, 2, 0, 1, 3, 4, 2,
+        1, 0, 0, 2, 3, 1, 4,
+        3, 2, 4, 1, 2, 3, 4
+    )
+
     Scaffold(
         topBar = {
             ScreenHeader(title = "Վերլուծություն", navController = navController)
@@ -54,6 +64,7 @@ fun StatsScreen(navController: NavController){
                 .consumeWindowInsets(innerPadding),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Spacer(modifier = Modifier.height(4.dp))
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -121,7 +132,61 @@ fun StatsScreen(navController: NavController){
                     }
                 }
             }
-            // TODO: Սարքել վերլուծության բովանդակությունը
+            // Ամենաուժեղ թեմա
+            TopicStatCard(
+                modifier = Modifier.fillMaxWidth(),
+                label = "Ամենաուժեղ թեմա",
+                topicName = "Ռևմատոլոգիա",
+                accuracy = "92% ճշգրտություն",
+                isStrong = true
+            )
+
+            // Ամենաթույլ թեմա
+            TopicStatCard(
+                modifier = Modifier.fillMaxWidth(),
+                label = "Ամենաթույլ թեմա",
+                topicName = "Սրտաբանություն",
+                accuracy = "45% ճշգրտություն",
+                isStrong = false
+            )
+
+            // 3. Ակտիվության օրացույց (Heatmap)
+            ActivityCalendarCard(activityLevels = activityLevels)
+
+            // 4. Էֆեկտիվ կրկնության հնարավորություն
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = "Էֆեկտիվ կրկնություն",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Text(
+                        text = "Դուք ունեք 22 սխալ պատասխանած հարց։ Կրկնեք դրանք՝ գիտելիքները ամրապնդելու համար։",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                    )
+                    Button(
+                        onClick = {
+                            // TODO: Նավիգացիա դեպի սխալված հարցերի կրկնության էկրան
+                        },
+                        modifier = Modifier.align(Alignment.End),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(text = "Սկսել կրկնությունը")
+                    }
+                }
+            }
         }
     }
 }
