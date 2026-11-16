@@ -25,9 +25,11 @@ fun AnswerCard(
     isSelected: Boolean,
     onClick: () -> Unit,
     status: AnswerStatus = AnswerStatus.NO_ANSWER,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    isExam: Boolean = false
 ) {
-    val containerColor = when (status) {
+    val visibleStatus = if (isExam) AnswerStatus.NO_ANSWER else status
+    val containerColor = when (visibleStatus) {
         AnswerStatus.CORRECT -> MaterialTheme.colorScheme.primaryContainer
         AnswerStatus.WRONG -> MaterialTheme.colorScheme.errorContainer
         AnswerStatus.NO_ANSWER -> if (isSelected)
@@ -35,8 +37,7 @@ fun AnswerCard(
         else
             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     }
-
-    val contentColor = when (status) {
+    val contentColor = when (visibleStatus) {
         AnswerStatus.CORRECT -> MaterialTheme.colorScheme.onPrimaryContainer
         AnswerStatus.WRONG -> MaterialTheme.colorScheme.onErrorContainer
         AnswerStatus.NO_ANSWER -> if (isSelected)
@@ -44,7 +45,6 @@ fun AnswerCard(
         else
             MaterialTheme.colorScheme.onSurface
     }
-
     Card(
         enabled = enabled,
         onClick = onClick,
@@ -62,7 +62,7 @@ fun AnswerCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            when (status) {
+            when (visibleStatus) {
                 AnswerStatus.CORRECT -> {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_check),

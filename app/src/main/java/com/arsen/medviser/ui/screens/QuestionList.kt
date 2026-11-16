@@ -61,6 +61,7 @@ fun QuestionListScreen(navController: NavController, name: String?) {
                     description = "պատասխանված է 120 / 224, ճիշտ է 87%",
                     onClick = {
                         // TODO: Գնալ հարցեր "Մեծահասակներ" բաժնից
+                        navController.navigate(Screen.QuestionScreen.route)
                     }
                 )
                 CategoryCard(
@@ -68,6 +69,7 @@ fun QuestionListScreen(navController: NavController, name: String?) {
                     description = "պատասխանված է 50 / 79, ճիշտ է 87%",
                     onClick = {
                         // TODO: Գնալ հարցեր "Մանկաբուժություն" բաժնից
+                        navController.navigate(Screen.QuestionScreen.route)
                     }
                 )
             }

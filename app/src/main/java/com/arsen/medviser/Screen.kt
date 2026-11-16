@@ -9,6 +9,7 @@ sealed class Screen(val route: String) {
     object StatsScreen: Screen("stats")
     object HardestScreen: Screen("hardest-questions")
     object RandomQuestionScreen: Screen("random-questions")
+    object ExamScreen: Screen("exam")
     object ProfileScreen: Screen("profile")
     object AboutScreen: Screen("about")
     object CategoryScreen: Screen("categories")

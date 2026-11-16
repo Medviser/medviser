@@ -1,6 +1,8 @@
 package com.arsen.medviser.ui.screens
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -13,46 +15,84 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.arsen.medviser.R
+import com.arsen.medviser.Screen
 import com.arsen.medviser.components.AnswerCard
+import com.arsen.medviser.components.AnswerSheet
 import com.arsen.medviser.components.AnswerStatus
-import com.arsen.medviser.components.BottomNavbar
 import com.arsen.medviser.components.ScreenHeader
-import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+enum class QuestionFlow {
+    PRACTICE,
+    EXAM,
+    HARD_QUESTION,
+    RANDOM_QUESTION
+}
+
 @Composable
-fun QuestionsScreen(navController: NavController) {
+fun QuestionsScreen(navController: NavController, flow: QuestionFlow = QuestionFlow.PRACTICE) {
     var selectedOption by remember { mutableStateOf<String?>(null) }
 
-    // Bottom Sheet-ի վիճակը
-    val sheetState = rememberModalBottomSheetState()
-    val scope = rememberCoroutineScope()
     var showBottomSheet by remember { mutableStateOf(false) }
     var isAnswerCorrect by remember { mutableStateOf(false) }
 
+    val isRandom = flow == QuestionFlow.RANDOM_QUESTION
+    val isExam = flow==QuestionFlow.EXAM
+    val name = when (flow){
+        QuestionFlow.PRACTICE -> "Պարապման ռեժիմ"
+        QuestionFlow.EXAM -> "Քննության ռեժիմ"
+        QuestionFlow.HARD_QUESTION -> "Ամենաբարդ հարցերը"
+        QuestionFlow.RANDOM_QUESTION -> "Պատահական հարցեր"
+    }
+    val animatedProgress by animateFloatAsState(
+        targetValue = 0.5f,
+        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+    )
+
     Scaffold(
         topBar = {
-            ScreenHeader(title = "Հարցեր", navController = navController)
+            ScreenHeader(
+                title = name,
+                navController = navController,
+                backRoute = if (flow === QuestionFlow.PRACTICE) Screen.CategoryScreen.withArgs("Ընտանեկան բժշկություն") else Screen.HomeScreen.route,
+                description = if(isExam) "Մնացել է՝ 30:00" else null
+            )
         },
-        floatingActionButtonPosition = FabPosition.Center, // Կարևոր է ամբողջ լայնությամբ տարածելու համար
+        floatingActionButtonPosition = if(isRandom) FabPosition.End else FabPosition.Center,
         floatingActionButton = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp), // Կողքերից բացատ, որպեսզի չկպնեն եզրերին
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                SmallFloatingActionButton(onClick = { /*TODO: Նախորդ հարց*/ }) {
+            if(isRandom){
+                SmallFloatingActionButton(onClick = { /* TODO: Նոր հարց */ }) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_prev),
-                        contentDescription = "Նախորդը"
+                        painter = painterResource(R.drawable.ic_dice),
+                        contentDescription = "Նոր հարց"
                     )
                 }
-                SmallFloatingActionButton(onClick = { /*TODO: Հաջորդ հարց*/ }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_next),
-                        contentDescription = "Հաջորդը"
-                    )
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp), // Կողքերից բացատ, որպեսզի չկպնեն եզրերին
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ){
+                    SmallFloatingActionButton(onClick = { /*TODO: Նախորդ հարց*/ }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_prev),
+                            contentDescription = "Նախորդը"
+                        )
+                    }
+                    if(!isExam) {
+                        SmallFloatingActionButton(onClick = { /*TODO: Նշել որպես կարևոր*/ }){
+                            Icon(
+                                painter = painterResource(R.drawable.ic_bookmark_add),
+                                contentDescription = "Նշել որպես կարևոր"
+                            )
+                        }
+                    }
+                    SmallFloatingActionButton(onClick = { /*TODO: Հաջորդ հարց*/ }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_next),
+                            contentDescription = "Հաջորդը"
+                        )
+                    }
                 }
             }
         }
@@ -72,7 +112,28 @@ fun QuestionsScreen(navController: NavController) {
                     .consumeWindowInsets(innerPadding),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-
+                if(isExam) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "50%",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        LinearProgressIndicator(
+                            progress = { animatedProgress },
+                        )
+                        Text(
+                            text = "40 / 80",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
                 Text(
                     text = "Հոդատապի առաջին սուր նոպան առավել հաճախ ո՞ր հոդն է ախտահարում։",
                     fontWeight = FontWeight.SemiBold,
@@ -102,78 +163,29 @@ fun QuestionsScreen(navController: NavController) {
                         optionLetter = letter,
                         text = text,
                         isSelected = selectedOption == letter,
-                        onClick = {
-                            if (selectedOption != null) return@AnswerCard
-                            selectedOption = letter
-                            isAnswerCorrect = (letter == correctOption)
-                            showBottomSheet = true
-                        },
                         status = cardStatus,
-                        enabled = selectedOption == null
+                        enabled = isExam || selectedOption == null,
+                        isExam = isExam,
+                        onClick = {
+                            if (isExam || selectedOption == null) {
+                                selectedOption = letter
+                                if (!isExam) {
+                                    isAnswerCorrect = letter == correctOption
+                                    showBottomSheet = true
+                                }
+                            }
+                        },
                     )
                 }
-                Spacer(modifier = Modifier.height(80.dp))
+                Spacer(modifier = Modifier.height(4.dp))
             }
 
             if (showBottomSheet) {
-                ModalBottomSheet(
+                AnswerSheet(
+                    isCorrect = isAnswerCorrect,
                     onDismissRequest = { showBottomSheet = false },
-                    sheetState = sheetState,
-                    containerColor = if (isAnswerCorrect) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                painter = painterResource(id = if (isAnswerCorrect) R.drawable.ic_check else R.drawable.ic_wrong),
-                                contentDescription = "Answer Icon",
-                                modifier = Modifier.size(20.dp),
-                                tint = if (isAnswerCorrect) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = if (isAnswerCorrect) "Ճիշտ է" else "Սխալ է",
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isAnswerCorrect) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
-                            )
-                        }
-                        if (!isAnswerCorrect) {
-                            Text(
-                                text = "Ճիշտ պատասխան՝ Առաջին մետատարզոֆալանգային հոդը",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onErrorContainer
-                            )
-                        }
-                        Text(
-                            text = "Հոդատապի առաջին նոպան դեպքերի մեծ մասում ախտահարում է մեծ մատի հիմքի հոդը, այսինքն՝ առաջին մետատարզոֆալանգային հոդը (պոդագրա)։ Դրան նպաստում են այդ հոդի ավելի ցածր ջերմաստիճանը և մշտական մեխանիկական ծանրաբեռնվածությունը, որոնք նպաստում են միզաթթվային բյուրեղների նստեցմանը։ Դաստակի, անկյունային և քունք-ստործնոտային հոդերը առաջին նոպայի համար բնորոշ չեն։",
-                            fontSize = 12.sp,
-                            color = if (isAnswerCorrect) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Button(
-                            onClick = {
-                                scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                    if (!sheetState.isVisible) {
-                                        showBottomSheet = false
-                                    }
-                                }
-                            },
-                            modifier = Modifier.align(Alignment.End)
-                        ) {
-                            Text("Հասկանալի է")
-                        }
-
-                        Spacer(modifier = Modifier.height(24.dp))
-                    }
-                }
+                    onClickContinue = { showBottomSheet = false }
+                )
             }
         }
     }

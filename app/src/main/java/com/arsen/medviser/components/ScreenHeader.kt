@@ -23,7 +23,8 @@ import com.arsen.medviser.Screen
 fun ScreenHeader(
     title: String,
     navController: NavController,
-    backRoute: String = Screen.HomeScreen.route
+    backRoute: String = Screen.HomeScreen.route,
+    description: String? = null
 ) {
     val currentRoute = navController.currentBackStackEntry?.destination?.route
     TopAppBar(
@@ -35,6 +36,11 @@ fun ScreenHeader(
                 color = MaterialTheme.colorScheme.primary,
                 overflow = TextOverflow.Ellipsis
             )
+        },
+        subtitle = {
+            if(description!=null) {
+                Text(description)
+            }
         },
         navigationIcon = {
             IconButton(onClick = { navController.navigate(backRoute) }) {

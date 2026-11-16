@@ -29,6 +29,7 @@ fun QuestionStats(
     wrong: Int
 ){
     val percentage = (value*100).toInt()
+    // TODO: Այնտեղ, որտեղ օգտագործվում է այս կոմպոնենտը պետք ա արժեք հաշվել։
     Card(
         modifier = Modifier
             .fillMaxWidth()

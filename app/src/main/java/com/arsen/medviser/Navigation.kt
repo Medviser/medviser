@@ -9,12 +9,12 @@ import androidx.navigation.navArgument
 import com.arsen.medviser.ui.screens.AboutScreen
 import com.arsen.medviser.ui.screens.AchievementsScreen
 import com.arsen.medviser.ui.screens.CategoriesScreen
+import com.arsen.medviser.ui.screens.ExamResultsScreen
 import com.arsen.medviser.ui.screens.QuestionListScreen
-import com.arsen.medviser.ui.screens.HardQuestionsScreen
 import com.arsen.medviser.ui.screens.HomeScreen
 import com.arsen.medviser.ui.screens.ProfileScreen
+import com.arsen.medviser.ui.screens.QuestionFlow
 import com.arsen.medviser.ui.screens.QuestionsScreen
-import com.arsen.medviser.ui.screens.RandomQuestionScreen
 import com.arsen.medviser.ui.screens.ResourcesScreen
 import com.arsen.medviser.ui.screens.SettingsScreen
 import com.arsen.medviser.ui.screens.StatsScreen
@@ -32,6 +32,25 @@ fun Navigation(){
         composable(route = Screen.QuestionScreen.route){
             QuestionsScreen(navController = navController)
         }
+        composable(route = Screen.HardestScreen.route) {
+            QuestionsScreen(
+                navController = navController,
+                flow = QuestionFlow.HARD_QUESTION
+            )
+        }
+        composable(route = Screen.RandomQuestionScreen.route){
+            QuestionsScreen(
+                navController = navController,
+                flow = QuestionFlow.RANDOM_QUESTION
+            )
+        }
+        composable(route = Screen.ExamScreen.route){
+//            QuestionsScreen(
+//                navController = navController,
+//                flow = QuestionFlow.EXAM
+//            )
+            ExamResultsScreen(navController = navController)
+        }
         composable(route = Screen.SettingsScreen.route){
             SettingsScreen(navController = navController)
         }
@@ -43,12 +62,6 @@ fun Navigation(){
         }
         composable(route = Screen.ProfileScreen.route){
             ProfileScreen(navController = navController)
-        }
-        composable(route = Screen.HardestScreen.route) {
-            HardQuestionsScreen(navController = navController)
-        }
-        composable(route = Screen.RandomQuestionScreen.route){
-            RandomQuestionScreen(navController = navController)
         }
         composable(route = Screen.AboutScreen.route){
             AboutScreen(navController = navController)

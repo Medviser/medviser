@@ -87,12 +87,26 @@ fun HomeScreen(navController: NavController) {
                         onClick = {navController.navigate(Screen.StatsScreen.route)}
                     )
                 }
-                DashboardCard(
-                    title = "Ամենաբարդ հարցերը",
-                    iconRes = R.drawable.ic_flame,
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = {navController.navigate(Screen.HardestScreen.route)}
-                )
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    DashboardCard(
+                        title = "Ամենաբարդ հարցերը",
+                        iconRes = R.drawable.ic_flame,
+                        modifier = Modifier.weight(1f),
+                        onClick = {navController.navigate(Screen.HardestScreen.route)}
+                    )
+                    DashboardCard(
+                        title = "Քննության ռեժիմ",
+                        iconRes = R.drawable.ic_question_answer,
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            // TODO: Բացել մոդալ և ընտրել հարցերի քանակը (20 / 50 / 100)
+                            navController.navigate(Screen.ExamScreen.route)
+                        }
+                    )
+                }
             }
             HorizontalDivider(thickness = 2.dp)
             CategoryCard(
