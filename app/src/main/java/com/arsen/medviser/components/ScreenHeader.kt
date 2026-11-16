@@ -24,9 +24,9 @@ fun ScreenHeader(
     title: String,
     navController: NavController,
     backRoute: String = Screen.HomeScreen.route,
-    description: String? = null
+    description: String? = null,
+    isAuth: Boolean = false
 ) {
-    val currentRoute = navController.currentBackStackEntry?.destination?.route
     TopAppBar(
         title = {
             Text(
@@ -51,15 +51,8 @@ fun ScreenHeader(
             }
         },
         actions = {
-            IconButton(
-                onClick = {navController.navigate(Screen.ProfileScreen.route)},
-                enabled = currentRoute != Screen.ProfileScreen.route
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_profile),
-                    contentDescription = "User profile",
-                    modifier = Modifier.size(24.dp)
-                )
+            if(!isAuth){
+                AuthButton(navController)
             }
         }
     )

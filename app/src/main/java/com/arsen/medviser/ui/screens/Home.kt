@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.arsen.medviser.R
 import com.arsen.medviser.Screen
+import com.arsen.medviser.components.AuthButton
 import com.arsen.medviser.components.BottomNavbar
 import com.arsen.medviser.components.CategoryCard
 import com.arsen.medviser.components.DashboardCard
@@ -38,13 +39,7 @@ fun HomeScreen(navController: NavController) {
                     )
                 },
                 actions = {
-                    IconButton(onClick = {navController.navigate(Screen.ProfileScreen.route)}) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_profile),
-                            contentDescription = "User profile",
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+                    AuthButton(navController)
                 }
             )
         }

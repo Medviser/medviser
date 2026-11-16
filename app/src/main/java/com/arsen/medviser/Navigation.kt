@@ -6,6 +6,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.arsen.medviser.ui.auth.RegistrationScreen
 import com.arsen.medviser.ui.screens.AboutScreen
 import com.arsen.medviser.ui.screens.AchievementsScreen
 import com.arsen.medviser.ui.screens.CategoriesScreen
@@ -45,12 +46,14 @@ fun Navigation(){
                 flow = QuestionFlow.RANDOM_QUESTION
             )
         }
-        composable(route = Screen.ExamScreen.route){
+        composable(route = Screen.ExamQuestionScreen.route) {
             QuestionsScreen(
                 navController = navController,
                 flow = QuestionFlow.EXAM
             )
-//            ExamResultsScreen(navController = navController)
+        }
+        composable(route = Screen.ExamScreen.route){
+            ExamResultsScreen(navController = navController)
         }
         composable(route = Screen.SettingsScreen.route){
             SettingsScreen(navController = navController)
@@ -87,6 +90,9 @@ fun Navigation(){
         }
         composable(route = Screen.WrongAnswersScreen.route){
             WrongAnswersScreen(navController = navController)
+        }
+        composable(route = Screen.AuthRegister.route){
+            RegistrationScreen(navController = navController)
         }
     }
 }
