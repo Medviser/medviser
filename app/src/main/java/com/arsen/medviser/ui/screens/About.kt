@@ -59,20 +59,11 @@ fun AboutScreen(navController: NavController){
                     contentDescription = "Medviser",
                     modifier = Modifier
                 )
-                Column(
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.End
-                ) {
-                    Text(
-                        text = "Տարբերակ $version",
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 18.sp
-                    )
-                    Text(
-                        text = "Հավելվածի ID` $appId",
-                        fontSize = 14.sp
-                    )
-                }
+                Text(
+                    text = "Տարբերակ $version",
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 18.sp
+                )
             }
             HorizontalDivider(thickness = 2.dp)
             Text(

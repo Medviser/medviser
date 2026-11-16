@@ -105,7 +105,7 @@ fun HomeScreen(navController: NavController) {
                         modifier = Modifier.weight(1f),
                         onClick = {
                             // TODO: Բացել մոդալ և ընտրել հարցերի քանակը (20 / 50 / 100)
-                            navController.navigate(Screen.ExamScreen.route)
+                            navController.navigate(Screen.ExamQuestionScreen.route)
                         }
                     )
                 }
@@ -132,11 +132,10 @@ fun HomeScreen(navController: NavController) {
                     )
                 }
             }
-            HorizontalDivider(thickness = 2.dp)
-            CategoryCard(
-                title = "Ընտանեկան բժշկություն",
-                description = "1-324 հարցեր",
-                onClick = { navController.navigate(Screen.CategoryScreen.withArgs("Ընտանեկան բժշկություն")) }
+            DashboardCardSmall(
+                title = "Մասնագիտություններ",
+                icon = painterResource(R.drawable.ic_text_snippet_filled),
+                onClick = { navController.navigate(Screen.CategoryScreen.route) }
             )
             Spacer(modifier = Modifier.height(4.dp))
         }
