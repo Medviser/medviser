@@ -18,6 +18,7 @@ import com.arsen.medviser.ui.screens.QuestionsScreen
 import com.arsen.medviser.ui.screens.ResourcesScreen
 import com.arsen.medviser.ui.screens.SettingsScreen
 import com.arsen.medviser.ui.screens.StatsScreen
+import com.arsen.medviser.ui.screens.WrongAnswersScreen
 
 @Composable
 fun Navigation(){
@@ -45,11 +46,11 @@ fun Navigation(){
             )
         }
         composable(route = Screen.ExamScreen.route){
-//            QuestionsScreen(
-//                navController = navController,
-//                flow = QuestionFlow.EXAM
-//            )
-            ExamResultsScreen(navController = navController)
+            QuestionsScreen(
+                navController = navController,
+                flow = QuestionFlow.EXAM
+            )
+//            ExamResultsScreen(navController = navController)
         }
         composable(route = Screen.SettingsScreen.route){
             SettingsScreen(navController = navController)
@@ -83,6 +84,9 @@ fun Navigation(){
                 navController = navController,
                 name = entry.arguments?.getString("category")
             )
+        }
+        composable(route = Screen.WrongAnswersScreen.route){
+            WrongAnswersScreen(navController = navController)
         }
     }
 }

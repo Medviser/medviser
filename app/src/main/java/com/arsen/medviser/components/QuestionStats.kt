@@ -20,15 +20,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.floor
 
 @Composable
 fun QuestionStats(
-    value: Float,
     total: Int = 324,
     correct: Int,
-    wrong: Int
+    wrong: Int,
+    additionalText: String? = null,
+    readiness: Float? = null,
 ){
-    val percentage = (value*100).toInt()
+    val value = readiness ?: if (total > 0) correct.toFloat() / total else 0f
+    val percentage = floor(value * 100).toInt()
     // TODO: Այնտեղ, որտեղ օգտագործվում է այս կոմպոնենտը պետք ա արժեք հաշվել։
     Card(
         modifier = Modifier
@@ -82,6 +85,14 @@ fun QuestionStats(
                     text = "Ճիշտ: $correct/$total",
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.primary
+                )
+            }
+            if(additionalText!=null){
+                Text(
+                    text = additionalText,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         }

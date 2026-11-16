@@ -101,7 +101,7 @@ fun SettingsScreen(navController: NavController) {
                 onClick = { navController.navigate(Screen.AchievementScreen.route) }
             )
             SettingsItem(
-                title = "Վերլուծություն",
+                title = "Վիճակագրություն",
                 icon = painterResource(R.drawable.ic_chart),
                 onClick = { navController.navigate(Screen.StatsScreen.route) }
             )

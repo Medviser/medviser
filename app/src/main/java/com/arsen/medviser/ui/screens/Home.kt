@@ -15,6 +15,7 @@ import com.arsen.medviser.Screen
 import com.arsen.medviser.components.BottomNavbar
 import com.arsen.medviser.components.CategoryCard
 import com.arsen.medviser.components.DashboardCard
+import com.arsen.medviser.components.DashboardCardSmall
 import com.arsen.medviser.components.QuestionStats
 
 @Composable
@@ -62,9 +63,15 @@ fun HomeScreen(navController: NavController) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             QuestionStats(
-                value = 0.5f,
                 correct = 150,
                 wrong = 20
+            )
+            DashboardCardSmall(
+                title = "Այսօրվա կրկնություն՝ 12 հարց",
+                icon = painterResource(R.drawable.ic_history_edu),
+                onClick = {
+                    // TODO: Բացել պարապմունքի ռեժիմ կրկնված հարցերով
+                }
             )
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -81,7 +88,7 @@ fun HomeScreen(navController: NavController) {
                         onClick = {navController.navigate(Screen.ResourceScreen.route)}
                     )
                     DashboardCard(
-                        title = "Վերլուծություն",
+                        title = "Վիճակագրություն",
                         iconRes = R.drawable.ic_chart,
                         modifier = Modifier.weight(1f),
                         onClick = {navController.navigate(Screen.StatsScreen.route)}
@@ -104,6 +111,28 @@ fun HomeScreen(navController: NavController) {
                         onClick = {
                             // TODO: Բացել մոդալ և ընտրել հարցերի քանակը (20 / 50 / 100)
                             navController.navigate(Screen.ExamScreen.route)
+                        }
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+
+                    DashboardCard(
+                        title = "Էջանիշներ",
+                        iconRes = R.drawable.ic_bookmarks,
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            // TODO: Բացել Էջանիշների ցանկը
+                        }
+                    )
+                    DashboardCard(
+                        title = "Պատմություն",
+                        iconRes = R.drawable.ic_history,
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            // TODO: Բացել պատմության ցանկը
                         }
                     )
                 }

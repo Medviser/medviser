@@ -13,6 +13,7 @@ sealed class Screen(val route: String) {
     object ProfileScreen: Screen("profile")
     object AboutScreen: Screen("about")
     object CategoryScreen: Screen("categories")
+    object WrongAnswersScreen: Screen("wrong-answers")
 
     fun withArgs(vararg args: String): String {
         return buildString{

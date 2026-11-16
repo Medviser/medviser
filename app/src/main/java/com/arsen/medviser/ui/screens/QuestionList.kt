@@ -47,7 +47,6 @@ fun QuestionListScreen(navController: NavController, name: String?) {
             ) {
                 Spacer(modifier = Modifier.height(4.dp))
                 QuestionStats(
-                    value = 0.75f,
                     correct = 150,
                     wrong = 20,
                 )
