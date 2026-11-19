@@ -21,7 +21,6 @@ import com.arsen.medviser.components.ScreenHeader
 fun RegistrationScreen(navController: NavController) {
     val scrollState = rememberScrollState()
 
-    // Ձևի վիճակները (State)
     var firstName by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
     var phoneOrEmail by remember { mutableStateOf("") }
@@ -65,7 +64,6 @@ fun RegistrationScreen(navController: NavController) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // Անուն
             OutlinedTextField(
                 value = firstName,
                 onValueChange = { firstName = it },
@@ -75,7 +73,6 @@ fun RegistrationScreen(navController: NavController) {
                 singleLine = true
             )
 
-            // Ազգանուն
             OutlinedTextField(
                 value = lastName,
                 onValueChange = { lastName = it },
@@ -85,7 +82,6 @@ fun RegistrationScreen(navController: NavController) {
                 singleLine = true
             )
 
-            // Հեռախոսահամար կամ Էլ. փոստ
             OutlinedTextField(
                 value = phoneOrEmail,
                 onValueChange = { phoneOrEmail = it },
@@ -136,7 +132,6 @@ fun RegistrationScreen(navController: NavController) {
                 }
             }
 
-            // Աշխատավայր
             OutlinedTextField(
                 value = workplace,
                 onValueChange = { workplace = it },
@@ -146,7 +141,6 @@ fun RegistrationScreen(navController: NavController) {
                 singleLine = true
             )
 
-            // Բուժաշխատողների ռեգիստրի համար (Լրացուցիչ դաշտ)
             OutlinedTextField(
                 value = registryNumber,
                 onValueChange = { registryNumber = it },
@@ -182,7 +176,6 @@ fun RegistrationScreen(navController: NavController) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Գրանցվելու կոճակ
             Button(
                 onClick = {
                     // TODO: Գրանցման լոգիկա (API / SMS code)
@@ -191,7 +184,7 @@ fun RegistrationScreen(navController: NavController) {
                     .fillMaxWidth()
                     .height(50.dp),
                 shape = RoundedCornerShape(12.dp),
-                enabled = termsAccepted && firstName.isNotBlank() && lastName.isNotBlank()
+                enabled = canRegister
             ) {
                 Text(text = "Գրանցվել", fontSize = 16.sp)
             }
