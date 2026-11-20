@@ -4,17 +4,22 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.arsen.medviser.R
 import com.arsen.medviser.components.ScreenHeader
 
 @Composable
@@ -28,6 +33,8 @@ fun RegistrationScreen(navController: NavController) {
     var registryNumber by remember { mutableStateOf("") }
     var selectedStatus by remember { mutableStateOf("Բժիշկ") }
     var termsAccepted by remember { mutableStateOf(false) }
+    var password by remember {mutableStateOf("")}
+    var isPasswordVisible by remember { mutableStateOf(false) }
 
     val statuses = listOf("Բժիշկ", "Միջին բուժաշխատող", "Օրդինատոր", "Ուսանող")
     var expandedStatus by remember { mutableStateOf(false) }
@@ -148,6 +155,24 @@ fun RegistrationScreen(navController: NavController) {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true
+            )
+
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = { Text("Գաղտնաբառ *") },
+                modifier = Modifier.fillMaxWidth(),
+                visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    val icon = if (isPasswordVisible) painterResource(R.drawable.ic_visibility_off) else painterResource(R.drawable.ic_visibility)
+                    val description = if (isPasswordVisible) "Թաքցնել գաղտնաբառը" else "Ցուցադրել գաղտնաբառը"
+                    IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                        Icon(painter = icon, contentDescription = description)
+                    }
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                shape = RoundedCornerShape(12.dp)
             )
 
             Row(

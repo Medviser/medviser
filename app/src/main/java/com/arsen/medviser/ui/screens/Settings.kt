@@ -33,6 +33,7 @@ fun SettingsScreen(navController: NavController) {
     val scrollState = rememberScrollState()
     var notificationsEnabled by remember { mutableStateOf(true) }
     var darkModeEnabled by remember { mutableStateOf(false) }
+
     Scaffold(
         bottomBar = {
             BottomNavbar(
@@ -76,6 +77,7 @@ fun SettingsScreen(navController: NavController) {
                 title = "Հավելվածի ոճը",
                 icon = painterResource(R.drawable.ic_invert_colors),
                 onClick = {
+                    darkModeEnabled = !darkModeEnabled
                     // TODO: Փոխել ոճը
                 }
             )
@@ -108,9 +110,7 @@ fun SettingsScreen(navController: NavController) {
             SettingsItem(
                 title = "Փոխել գաղտնաբառը",
                 icon = painterResource(R.drawable.ic_lock),
-                onClick = {
-                    // TODO: Բացել փոխել գաղտնաբառը պատուհան կամ էկրան
-                }
+                onClick = { navController.navigate(Screen.PassChangeScreen.route) }
             )
             SettingsItem(
                 title = "Ելք",

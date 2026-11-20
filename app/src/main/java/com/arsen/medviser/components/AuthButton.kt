@@ -25,7 +25,7 @@ fun AuthButton(navController: NavController){
 //        )
 //    }
     IconButton(
-        onClick = {navController.navigate(Screen.AuthRegister.route)},
+        onClick = {navController.navigate(Screen.AuthLogin.route)},
         enabled = currentRoute != Screen.ProfileScreen.route
     ) {
         Icon(

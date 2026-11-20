@@ -39,8 +39,11 @@ fun ProfileScreen(navController: NavController){
 
     // Օգտատիրոջ տվյալների վիճակները (State)
     var fullName by remember { mutableStateOf("Անուն ազգանուն") }
-    var email by remember { mutableStateOf("name@example.com") }
+    var phoneOrEmail by remember { mutableStateOf("name@example.com") }
     var profession by remember { mutableStateOf("Բժշկական ֆակուլտետի ուսանող") }
+    var workplace by remember { mutableStateOf("") }
+    var registryNumber by remember { mutableStateOf("") }
+
     Scaffold(
         topBar = {
             ScreenHeader(title = "Ձեր պրոֆիլը", navController = navController)
@@ -91,16 +94,16 @@ fun ProfileScreen(navController: NavController){
             OutlinedTextField(
                 value = fullName,
                 onValueChange = { fullName = it },
-                label = { Text("Անուն") },
+                label = { Text("Հաշվի անուն *") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true
             )
 
             OutlinedTextField(
-                value = email,
-                onValueChange = { email = it },
-                label = { Text("Էլ. փոստ") },
+                value = phoneOrEmail,
+                onValueChange = { phoneOrEmail = it },
+                label = { Text("Հեռախոսահամար կամ Էլ. փոստ *") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true
@@ -109,7 +112,25 @@ fun ProfileScreen(navController: NavController){
             OutlinedTextField(
                 value = profession,
                 onValueChange = { profession = it },
-                label = { Text("Մասնագիտություն / Կարգավիճակ") },
+                label = { Text("Մասնագիտություն / Կարգավիճակ *") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                singleLine = true
+            )
+
+            OutlinedTextField(
+                value = workplace,
+                onValueChange = { workplace = it },
+                label = { Text("Աշխատավայր (կլինիկա / համալսարան)") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                singleLine = true
+            )
+
+            OutlinedTextField(
+                value = registryNumber,
+                onValueChange = { registryNumber = it },
+                label = { Text("Բուժաշխատողների ռեգիստրի համար") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true

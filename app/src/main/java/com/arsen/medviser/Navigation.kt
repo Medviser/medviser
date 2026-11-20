@@ -6,6 +6,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.arsen.medviser.ui.auth.ChangePasswordScreen
+import com.arsen.medviser.ui.auth.LoginScreen
 import com.arsen.medviser.ui.auth.RegistrationScreen
 import com.arsen.medviser.ui.screens.AboutScreen
 import com.arsen.medviser.ui.screens.AchievementsScreen
@@ -93,6 +95,12 @@ fun Navigation(){
         }
         composable(route = Screen.AuthRegister.route){
             RegistrationScreen(navController = navController)
+        }
+        composable(route = Screen.PassChangeScreen.route){
+            ChangePasswordScreen(navController = navController)
+        }
+        composable(route = Screen.AuthLogin.route){
+            LoginScreen(navController = navController)
         }
     }
 }
