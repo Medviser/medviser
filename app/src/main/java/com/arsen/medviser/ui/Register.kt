@@ -1,4 +1,4 @@
-package com.arsen.medviser.ui.auth
+package com.arsen.medviser.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState

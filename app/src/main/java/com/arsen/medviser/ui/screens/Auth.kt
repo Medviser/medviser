@@ -16,8 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavController
 import com.arsen.medviser.components.ScreenHeader
-import com.arsen.medviser.ui.auth.LoginContent
-import com.arsen.medviser.ui.auth.RegistrationContent
+import com.arsen.medviser.ui.LoginContent
+import com.arsen.medviser.ui.RegistrationContent
 
 @Composable
 fun AuthScreen(navController: NavController){
