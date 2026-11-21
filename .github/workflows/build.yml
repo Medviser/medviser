@@ -20,6 +20,16 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Configure Android Auth URL
+        env:
+          AUTH_URL: ${{ secrets.AUTH_URL }}
+        run: |
+          if [ -z "$AUTH_URL" ]; then
+            echo "::error::Missing GitHub Actions secret AUTH_URL"
+            exit 1
+          fi
+          printf '\nAUTH_URL=%s\n' "$AUTH_URL" >> local.properties
+
       - name: Build APK
         run: bash ./gradlew :app:assembleDebug
 
