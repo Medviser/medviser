@@ -183,8 +183,6 @@ fun RegistrationContent(innerPadding: PaddingValues) {
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
         Button(
             onClick = {
                 // TODO: Գրանցման լոգիկա (API / SMS code)

@@ -98,8 +98,6 @@ fun LoginContent(innerPadding: PaddingValues) {
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
         Button(
             onClick = {
                 // TODO: Մուտքի լոգիկա
@@ -110,6 +108,31 @@ fun LoginContent(innerPadding: PaddingValues) {
             shape = RoundedCornerShape(12.dp),
         ) {
             Text(text = "Մուտք", fontSize = 16.sp)
+        }
+
+        HorizontalDivider(thickness = 2.dp)
+
+        OutlinedButton(
+            onClick = {
+                // TODO: Մուտքի լոգիկա Google-ով
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            shape = RoundedCornerShape(12.dp),
+        ) {
+            Text(text = "Շարունակել Google-ով", fontSize = 16.sp)
+        }
+        OutlinedButton(
+            onClick = {
+                // TODO: Մուտքի լոգիկա Github-ով
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            shape = RoundedCornerShape(12.dp),
+        ) {
+            Text(text = "Շարունակել GitHub-ով", fontSize = 16.sp)
         }
     }
 }
