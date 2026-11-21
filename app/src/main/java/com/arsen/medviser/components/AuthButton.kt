@@ -25,12 +25,12 @@ fun AuthButton(navController: NavController){
 //        )
 //    }
     IconButton(
-        onClick = {navController.navigate(Screen.AuthLogin.route)},
+        onClick = {navController.navigate(Screen.AuthScreen.route)},
         enabled = currentRoute != Screen.ProfileScreen.route
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_login),
-            contentDescription = "Login",
+            contentDescription = "Նույնականացում",
             modifier = Modifier.size(24.dp)
         )
     }

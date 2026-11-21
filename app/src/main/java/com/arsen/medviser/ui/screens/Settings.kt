@@ -1,12 +1,10 @@
 package com.arsen.medviser.ui.screens
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -27,12 +25,24 @@ import com.arsen.medviser.Screen
 import com.arsen.medviser.components.BottomNavbar
 import com.arsen.medviser.components.ScreenHeader
 import com.arsen.medviser.components.SettingsItem
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.arsen.medviser.models.ThemeViewModel
 
 @Composable
-fun SettingsScreen(navController: NavController) {
+fun SettingsScreen(
+    navController: NavController,
+    themeViewModel: ThemeViewModel = viewModel(
+        viewModelStoreOwner = LocalActivity.current as ComponentActivity
+    )
+) {
     val scrollState = rememberScrollState()
     var notificationsEnabled by remember { mutableStateOf(true) }
-    var darkModeEnabled by remember { mutableStateOf(false) }
+
+    val userDarkPreference by themeViewModel.isDarkTheme.collectAsState()
+    val isDarkTheme = userDarkPreference ?: isSystemInDarkTheme()
 
     Scaffold(
         bottomBar = {
@@ -74,11 +84,15 @@ fun SettingsScreen(navController: NavController) {
                 }
             )
             SettingsItem(
-                title = "Հավելվածի ոճը",
-                icon = painterResource(R.drawable.ic_invert_colors),
-                onClick = {
-                    darkModeEnabled = !darkModeEnabled
-                    // TODO: Փոխել ոճը
+                title = "Մութ ռեժիմ",
+                icon = painterResource(R.drawable.ic_dark_mode),
+                trailingContent = {
+                    Switch(
+                        checked = isDarkTheme,
+                        onCheckedChange = {
+                            themeViewModel.toggleTheme(it)
+                        }
+                    )
                 }
             )
             SettingsItem(

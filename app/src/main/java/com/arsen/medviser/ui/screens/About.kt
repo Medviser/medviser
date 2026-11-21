@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.arsen.medviser.BuildConfig
 import com.arsen.medviser.R
+import com.arsen.medviser.components.Logomark
 import com.arsen.medviser.components.ScreenHeader
 import com.arsen.medviser.components.SettingsItem
 
@@ -54,11 +55,7 @@ fun AboutScreen(navController: NavController){
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.logomark),
-                    contentDescription = "Medviser",
-                    modifier = Modifier
-                )
+                Logomark()
                 Text(
                     text = "Տարբերակ $version",
                     fontWeight = FontWeight.SemiBold,

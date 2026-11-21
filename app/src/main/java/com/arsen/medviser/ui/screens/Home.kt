@@ -1,6 +1,5 @@
 package com.arsen.medviser.ui.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,9 +13,9 @@ import com.arsen.medviser.R
 import com.arsen.medviser.Screen
 import com.arsen.medviser.components.AuthButton
 import com.arsen.medviser.components.BottomNavbar
-import com.arsen.medviser.components.CategoryCard
 import com.arsen.medviser.components.DashboardCard
 import com.arsen.medviser.components.DashboardCardSmall
+import com.arsen.medviser.components.Logomark
 import com.arsen.medviser.components.QuestionStats
 
 @Composable
@@ -32,11 +31,7 @@ fun HomeScreen(navController: NavController) {
         topBar = {
             TopAppBar(
                 title = {
-                    Image(
-                        painter = painterResource(id = R.drawable.logomark),
-                        contentDescription = "Medviser",
-                        modifier = Modifier
-                    )
+                    Logomark()
                 },
                 actions = {
                     AuthButton(navController)

@@ -12,18 +12,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
 import com.arsen.medviser.R
-import com.arsen.medviser.components.ScreenHeader
 
 @Composable
-fun RegistrationScreen(navController: NavController) {
+fun RegistrationContent(innerPadding: PaddingValues) {
     val scrollState = rememberScrollState()
 
     var firstName by remember { mutableStateOf("") }
@@ -39,182 +36,165 @@ fun RegistrationScreen(navController: NavController) {
     val statuses = listOf("Բժիշկ", "Միջին բուժաշխատող", "Օրդինատոր", "Ուսանող")
     var expandedStatus by remember { mutableStateOf(false) }
 
-    val canRegister = firstName.isNotBlank() &&
-            lastName.isNotBlank() &&
-            phoneOrEmail.isNotBlank() &&
-            selectedStatus != null &&
-            termsAccepted
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)
+            .padding(
+                top = 16.dp,
+                bottom = innerPadding.calculateBottomPadding(),
+                start = 16.dp,
+                end = 16.dp
+            )
+            .consumeWindowInsets(innerPadding),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = "Ստեղծեք հաշիվ Medviser համակարգում",
+            fontSize = 14.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
-    Scaffold(
-        topBar = {
-            ScreenHeader(title = "Գրանցում", navController = navController, isAuth = true)
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollState)
-                .padding(
-                    top = innerPadding.calculateTopPadding(),
-                    bottom = innerPadding.calculateBottomPadding(),
-                    start = 16.dp,
-                    end = 16.dp
-                )
-                .consumeWindowInsets(innerPadding),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+        OutlinedTextField(
+            value = firstName,
+            onValueChange = { firstName = it },
+            label = { Text("Անուն *") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            singleLine = true
+        )
+
+        OutlinedTextField(
+            value = lastName,
+            onValueChange = { lastName = it },
+            label = { Text("Ազգանուն *") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            singleLine = true
+        )
+
+        OutlinedTextField(
+            value = phoneOrEmail,
+            onValueChange = { phoneOrEmail = it },
+            label = { Text("Հեռախոսահամար կամ Էլ. փոստ *") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            singleLine = true
+        )
+
+        ExposedDropdownMenuBox(
+            expanded = expandedStatus,
+            onExpandedChange = { expandedStatus = it }
         ) {
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = "Ստեղծեք հաշիվ Medviser համակարգում",
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
             OutlinedTextField(
-                value = firstName,
-                onValueChange = { firstName = it },
-                label = { Text("Անուն *") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                singleLine = true
-            )
-
-            OutlinedTextField(
-                value = lastName,
-                onValueChange = { lastName = it },
-                label = { Text("Ազգանուն *") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                singleLine = true
-            )
-
-            OutlinedTextField(
-                value = phoneOrEmail,
-                onValueChange = { phoneOrEmail = it },
-                label = { Text("Հեռախոսահամար կամ Էլ. փոստ *") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                singleLine = true
-            )
-
-            ExposedDropdownMenuBox(
-                expanded = expandedStatus,
-                onExpandedChange = { expandedStatus = it }
-            ) {
-                OutlinedTextField(
-                    value = selectedStatus.orEmpty(),
-                    onValueChange = {},
-                    readOnly = true,
-                    singleLine = true,
-                    label = { Text("Մասնագիտական կարգավիճակ *") },
-                    placeholder = { Text("Ընտրեք կարգավիճակը") },
-                    trailingIcon = {
-                        ExposedDropdownMenuDefaults.TrailingIcon(
-                            expanded = expandedStatus
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor(
-                            type = ExposedDropdownMenuAnchorType.PrimaryNotEditable,
-                            enabled = true
-                        ),
-                    shape = RoundedCornerShape(12.dp)
-                )
-
-                ExposedDropdownMenu(
-                    expanded = expandedStatus,
-                    onDismissRequest = { expandedStatus = false }
-                ) {
-                    statuses.forEach { status ->
-                        DropdownMenuItem(
-                            text = { Text(status) },
-                            onClick = {
-                                selectedStatus = status
-                                expandedStatus = false
-                            }
-                        )
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = workplace,
-                onValueChange = { workplace = it },
-                label = { Text("Աշխատավայր (կլինիկա / համալսարան)") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                singleLine = true
-            )
-
-            OutlinedTextField(
-                value = registryNumber,
-                onValueChange = { registryNumber = it },
-                label = { Text("Բուժաշխատողների ռեգիստրի համար") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                singleLine = true
-            )
-
-            OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
-                label = { Text("Գաղտնաբառ *") },
-                modifier = Modifier.fillMaxWidth(),
-                visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    val icon = if (isPasswordVisible) painterResource(R.drawable.ic_visibility_off) else painterResource(R.drawable.ic_visibility)
-                    val description = if (isPasswordVisible) "Թաքցնել գաղտնաբառը" else "Ցուցադրել գաղտնաբառը"
-                    IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                        Icon(painter = icon, contentDescription = description)
-                    }
-                },
+                value = selectedStatus,
+                onValueChange = {},
+                readOnly = true,
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                label = { Text("Մասնագիտական կարգավիճակ *") },
+                placeholder = { Text("Ընտրեք կարգավիճակը") },
+                trailingIcon = {
+                    ExposedDropdownMenuDefaults.TrailingIcon(
+                        expanded = expandedStatus
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor(
+                        type = ExposedDropdownMenuAnchorType.PrimaryNotEditable,
+                        enabled = true
+                    ),
                 shape = RoundedCornerShape(12.dp)
             )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .toggleable(
-                        value = termsAccepted,
-                        role = Role.Checkbox,
-                        onValueChange = { termsAccepted = it }
+            ExposedDropdownMenu(
+                expanded = expandedStatus,
+                onDismissRequest = { expandedStatus = false }
+            ) {
+                statuses.forEach { status ->
+                    DropdownMenuItem(
+                        text = { Text(status) },
+                        onClick = {
+                            selectedStatus = status
+                            expandedStatus = false
+                        }
                     )
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Checkbox(
-                    checked = termsAccepted,
-                    onCheckedChange = null
-                )
-                Text(
-                    text = "Համաձայն եմ օգտագործման պայմաններին և անձնական տվյալների մշակմանը",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                }
             }
+        }
 
-            Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = workplace,
+            onValueChange = { workplace = it },
+            label = { Text("Աշխատավայր (կլինիկա / համալսարան)") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            singleLine = true
+        )
 
-            Button(
-                onClick = {
-                    // TODO: Գրանցման լոգիկա (API / SMS code)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(12.dp),
-                enabled = canRegister
-            ) {
-                Text(text = "Գրանցվել", fontSize = 16.sp)
-            }
+        OutlinedTextField(
+            value = registryNumber,
+            onValueChange = { registryNumber = it },
+            label = { Text("Բուժաշխատողների ռեգիստրի համար") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            singleLine = true
+        )
 
-            Spacer(modifier = Modifier.height(80.dp))
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it },
+            label = { Text("Գաղտնաբառ *") },
+            modifier = Modifier.fillMaxWidth(),
+            visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                val icon = if (isPasswordVisible) painterResource(R.drawable.ic_visibility_off) else painterResource(R.drawable.ic_visibility)
+                val description = if (isPasswordVisible) "Թաքցնել գաղտնաբառը" else "Ցուցադրել գաղտնաբառը"
+                IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                    Icon(painter = icon, contentDescription = description)
+                }
+            },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            shape = RoundedCornerShape(12.dp)
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .toggleable(
+                    value = termsAccepted,
+                    role = Role.Checkbox,
+                    onValueChange = { termsAccepted = it }
+                )
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Checkbox(
+                checked = termsAccepted,
+                onCheckedChange = null
+            )
+            Text(
+                text = "Համաձայն եմ օգտագործման պայմաններին և անձնական տվյալների մշակմանը",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = {
+                // TODO: Գրանցման լոգիկա (API / SMS code)
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            shape = RoundedCornerShape(12.dp),
+        ) {
+            Text(text = "Գրանցվել", fontSize = 16.sp)
         }
     }
 }

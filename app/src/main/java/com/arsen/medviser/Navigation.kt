@@ -6,11 +6,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.arsen.medviser.ui.auth.ChangePasswordScreen
-import com.arsen.medviser.ui.auth.LoginScreen
-import com.arsen.medviser.ui.auth.RegistrationScreen
+import com.arsen.medviser.ui.screens.ChangePasswordScreen
 import com.arsen.medviser.ui.screens.AboutScreen
 import com.arsen.medviser.ui.screens.AchievementsScreen
+import com.arsen.medviser.ui.screens.AuthScreen
 import com.arsen.medviser.ui.screens.CategoriesScreen
 import com.arsen.medviser.ui.screens.ExamResultsScreen
 import com.arsen.medviser.ui.screens.QuestionListScreen
@@ -36,7 +35,7 @@ fun Navigation(){
         composable(route = Screen.QuestionScreen.route){
             QuestionsScreen(navController = navController)
         }
-        composable(route = Screen.HardestScreen.route) {
+        composable(route = Screen.HardestScreen.route){
             QuestionsScreen(
                 navController = navController,
                 flow = QuestionFlow.HARD_QUESTION
@@ -48,7 +47,7 @@ fun Navigation(){
                 flow = QuestionFlow.RANDOM_QUESTION
             )
         }
-        composable(route = Screen.ExamQuestionScreen.route) {
+        composable(route = Screen.ExamQuestionScreen.route){
             QuestionsScreen(
                 navController = navController,
                 flow = QuestionFlow.EXAM
@@ -63,7 +62,7 @@ fun Navigation(){
         composable(route = Screen.ResourceScreen.route){
             ResourcesScreen(navController = navController)
         }
-        composable(route = Screen.StatsScreen.route) {
+        composable(route = Screen.StatsScreen.route){
             StatsScreen(navController = navController)
         }
         composable(route = Screen.ProfileScreen.route){
@@ -72,7 +71,7 @@ fun Navigation(){
         composable(route = Screen.AboutScreen.route){
             AboutScreen(navController = navController)
         }
-        composable(route = Screen.CategoryScreen.route) {
+        composable(route = Screen.CategoryScreen.route){
             CategoriesScreen(navController = navController)
         }
         composable(
@@ -93,14 +92,11 @@ fun Navigation(){
         composable(route = Screen.WrongAnswersScreen.route){
             WrongAnswersScreen(navController = navController)
         }
-        composable(route = Screen.AuthRegister.route){
-            RegistrationScreen(navController = navController)
-        }
         composable(route = Screen.PassChangeScreen.route){
             ChangePasswordScreen(navController = navController)
         }
-        composable(route = Screen.AuthLogin.route){
-            LoginScreen(navController = navController)
+        composable(route = Screen.AuthScreen.route){
+            AuthScreen(navController = navController)
         }
     }
 }
