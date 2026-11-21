@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.arsen.medviser.R
 import com.arsen.medviser.Screen
+import com.arsen.medviser.models.AuthViewModel
 
 @Composable
 fun ScreenHeader(
@@ -25,7 +26,8 @@ fun ScreenHeader(
     navController: NavController,
     backRoute: String = Screen.HomeScreen.route,
     description: String? = null,
-    isAuth: Boolean = false
+    isAuth: Boolean = false,
+    authViewModel: AuthViewModel
 ) {
     TopAppBar(
         title = {
@@ -52,7 +54,7 @@ fun ScreenHeader(
         },
         actions = {
             if(!isAuth){
-                AuthButton(navController)
+                AuthButton(navController, authViewModel)
             }
         }
     )

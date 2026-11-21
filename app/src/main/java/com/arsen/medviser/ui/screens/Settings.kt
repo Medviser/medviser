@@ -27,8 +27,10 @@ import com.arsen.medviser.components.ScreenHeader
 import com.arsen.medviser.components.SettingsItem
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.arsen.medviser.models.AuthViewModel
 import com.arsen.medviser.models.ThemeViewModel
 
 @Composable
@@ -36,13 +38,20 @@ fun SettingsScreen(
     navController: NavController,
     themeViewModel: ThemeViewModel = viewModel(
         viewModelStoreOwner = LocalActivity.current as ComponentActivity
-    )
+    ),
+    authViewModel: AuthViewModel
 ) {
     val scrollState = rememberScrollState()
     var notificationsEnabled by remember { mutableStateOf(true) }
 
     val userDarkPreference by themeViewModel.isDarkTheme.collectAsState()
     val isDarkTheme = userDarkPreference ?: isSystemInDarkTheme()
+
+    LaunchedEffect(Unit) {
+        if (authViewModel.currentUser == null && !authViewModel.isSubmitting) {
+            authViewModel.refreshSession()
+        }
+    }
 
     Scaffold(
         bottomBar = {
@@ -52,7 +61,7 @@ fun SettingsScreen(
             )
         },
         topBar = {
-            ScreenHeader(title = "Կարգավորումներ", navController = navController)
+            ScreenHeader(title = "Կարգավորումներ", navController = navController, authViewModel = authViewModel)
         }
     ) { innerPadding ->
         Column(
@@ -127,10 +136,16 @@ fun SettingsScreen(
                 onClick = { navController.navigate(Screen.PassChangeScreen.route) }
             )
             SettingsItem(
-                title = "Ելք",
+                title = if (authViewModel.currentUser != null) {
+                    "Ելք (${authViewModel.currentUser?.email ?: authViewModel.currentUser?.name ?: ""})"
+                } else {
+                    "Ելք"
+                },
                 icon = painterResource(R.drawable.ic_logout),
                 onClick = {
-                    // TODO: Ելք հաշվից
+                    if (!authViewModel.isSubmitting) {
+                        authViewModel.logout()
+                    }
                 }
             )
             HorizontalDivider(thickness = 2.dp)

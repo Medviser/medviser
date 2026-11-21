@@ -18,15 +18,30 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arsen.medviser.R
+import com.arsen.medviser.models.AuthViewModel
 
 @Composable
-fun LoginContent(innerPadding: PaddingValues) {
+fun LoginContent(
+    innerPadding: PaddingValues,
+    authViewModel: AuthViewModel,
+    onLoggedIn: () -> Unit = {}
+) {
     val scrollState = rememberScrollState()
 
-    var phoneOrEmail by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
     var rememberMe by remember { mutableStateOf(false) }
-    var password by remember {mutableStateOf("")}
+    var password by remember { mutableStateOf("") }
     var isPasswordVisible by remember { mutableStateOf(false) }
+
+    val isEnabled = !authViewModel.isSubmitting
+
+    LaunchedEffect(authViewModel.loginSucceeded) {
+        if (authViewModel.loginSucceeded) {
+            password = ""
+            authViewModel.consumeLoginSuccess()
+            onLoggedIn()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -48,9 +63,10 @@ fun LoginContent(innerPadding: PaddingValues) {
         )
 
         OutlinedTextField(
-            value = phoneOrEmail,
-            onValueChange = { phoneOrEmail = it },
-            label = { Text("Հեռախոսահամար կամ Էլ. փոստ *") },
+            value = email,
+            onValueChange = { email = it },
+            label = { Text("Էլ. փոստ *") },
+            enabled = isEnabled,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             singleLine = true
@@ -60,12 +76,13 @@ fun LoginContent(innerPadding: PaddingValues) {
             value = password,
             onValueChange = { password = it },
             label = { Text("Գաղտնաբառ *") },
+            enabled = isEnabled,
             modifier = Modifier.fillMaxWidth(),
             visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
                 val icon = if (isPasswordVisible) painterResource(R.drawable.ic_visibility_off) else painterResource(R.drawable.ic_visibility)
                 val description = if (isPasswordVisible) "Թաքցնել գաղտնաբառը" else "Ցուցադրել գաղտնաբառը"
-                IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                IconButton(onClick = { isPasswordVisible = !isPasswordVisible }, enabled = isEnabled) {
                     Icon(painter = icon, contentDescription = description)
                 }
             },
@@ -80,6 +97,7 @@ fun LoginContent(innerPadding: PaddingValues) {
                 .heightIn(min = 48.dp)
                 .toggleable(
                     value = rememberMe,
+                    enabled = isEnabled,
                     role = Role.Checkbox,
                     onValueChange = { rememberMe = it }
                 )
@@ -89,7 +107,8 @@ fun LoginContent(innerPadding: PaddingValues) {
         ) {
             Checkbox(
                 checked = rememberMe,
-                onCheckedChange = null
+                onCheckedChange = null,
+                enabled = isEnabled
             )
             Text(
                 text = "Հիշիր ինձ",
@@ -98,24 +117,43 @@ fun LoginContent(innerPadding: PaddingValues) {
             )
         }
 
+        authViewModel.errorMessage?.let { msg ->
+            Text(
+                text = msg,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
+        authViewModel.infoMessage?.let { msg ->
+            Text(
+                text = msg,
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
         Button(
-            onClick = {
-                // TODO: Մուտքի լոգիկա
-            },
+            onClick = { authViewModel.login(email, password, rememberMe) },
+            enabled = isEnabled && email.isNotBlank() && password.isNotEmpty(),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),
             shape = RoundedCornerShape(12.dp),
         ) {
-            Text(text = "Մուտք", fontSize = 16.sp)
+            Text(
+                text = if (authViewModel.isSubmitting) "Մուտք է կատարվում…" else "Մուտք",
+                fontSize = 16.sp
+            )
         }
 
         HorizontalDivider(thickness = 2.dp)
 
         OutlinedButton(
             onClick = {
-                // TODO: Մուտքի լոգիկա Google-ով
+                // TODO: Մուտքի լոգիկա Google-ով (Neon Auth OAuth)
             },
+            enabled = isEnabled,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),
@@ -123,10 +161,12 @@ fun LoginContent(innerPadding: PaddingValues) {
         ) {
             Text(text = "Շարունակել Google-ով", fontSize = 16.sp)
         }
+
         OutlinedButton(
             onClick = {
-                // TODO: Մուտքի լոգիկա Github-ով
+                // TODO: Մուտքի լոգիկա Github-ով (Neon Auth OAuth)
             },
+            enabled = isEnabled,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),

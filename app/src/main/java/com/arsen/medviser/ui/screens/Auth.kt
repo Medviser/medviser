@@ -10,28 +10,41 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.arsen.medviser.components.ScreenHeader
+import com.arsen.medviser.models.AuthViewModel
 import com.arsen.medviser.ui.LoginContent
 import com.arsen.medviser.ui.RegistrationContent
 
 @Composable
-fun AuthScreen(navController: NavController){
-    var selectedTabIndex by remember { mutableIntStateOf(0) }
+fun AuthScreen(
+    navController: NavController,
+    authViewModel: AuthViewModel
+) {
+    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Մուտք", "Գրանցում")
+    val isSubmitting = authViewModel.isSubmitting
+
     Scaffold(
         topBar = {
             Column {
-                ScreenHeader(title = "Նույնականացում", navController = navController, isAuth = true)
+                ScreenHeader(title = "Նույնականացում", navController = navController, authViewModel=authViewModel)
                 PrimaryTabRow(selectedTabIndex = selectedTabIndex) {
                     tabs.forEachIndexed { index, title ->
                         Tab(
                             selected = selectedTabIndex == index,
-                            onClick = { selectedTabIndex = index },
+                            enabled = !isSubmitting,
+                            onClick = {
+                                if (selectedTabIndex != index) {
+                                    authViewModel.clearMessages()
+                                }
+                                selectedTabIndex = index
+                            },
                             text = {
                                 Text(
                                     text = title,
@@ -51,8 +64,16 @@ fun AuthScreen(navController: NavController){
                 .padding(innerPadding)
         ) {
             when (selectedTabIndex) {
-                0 -> LoginContent(innerPadding)
-                1 -> RegistrationContent(innerPadding)
+                0 -> LoginContent(
+                    innerPadding = innerPadding,
+                    authViewModel = authViewModel,
+                    onLoggedIn = { navController.popBackStack() }
+                )
+                1 -> RegistrationContent(
+                    innerPadding = innerPadding,
+                    authViewModel = authViewModel,
+                    onEmailVerified = { selectedTabIndex = 0 }
+                )
             }
         }
     }

@@ -26,15 +26,19 @@ import com.arsen.medviser.R
 import com.arsen.medviser.components.Logomark
 import com.arsen.medviser.components.ScreenHeader
 import com.arsen.medviser.components.SettingsItem
+import com.arsen.medviser.models.AuthViewModel
 
 @Composable
-fun AboutScreen(navController: NavController){
+fun AboutScreen(
+    navController: NavController,
+    authViewModel: AuthViewModel
+){
     val scrollState = rememberScrollState()
     val version = BuildConfig.VERSION_NAME
     val appId = BuildConfig.APPLICATION_ID
     Scaffold(
         topBar = {
-            ScreenHeader(title = "Հավելվածի մասին", navController = navController)
+            ScreenHeader(title = "Հավելվածի մասին", navController = navController, authViewModel = authViewModel)
         }
     ) { innerPadding ->
         Column(

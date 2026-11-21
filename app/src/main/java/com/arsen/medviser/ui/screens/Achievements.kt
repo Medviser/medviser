@@ -12,9 +12,13 @@ import com.arsen.medviser.R
 import com.arsen.medviser.components.AchievementItem
 import com.arsen.medviser.components.BottomNavbar
 import com.arsen.medviser.components.ScreenHeader
+import com.arsen.medviser.models.AuthViewModel
 
 @Composable
-fun AchievementsScreen(navController: NavController) {
+fun AchievementsScreen(
+    navController: NavController,
+    authViewModel: AuthViewModel
+) {
     val scrollState = rememberScrollState()
     Scaffold(
         bottomBar = {
@@ -24,7 +28,7 @@ fun AchievementsScreen(navController: NavController) {
             )
         },
         topBar = {
-            ScreenHeader(title = "Ձեռքբերումներ", navController = navController)
+            ScreenHeader(title = "Ձեռքբերումներ", navController = navController, authViewModel = authViewModel)
         }
     ) { innerPadding ->
         Column(

@@ -32,9 +32,13 @@ import androidx.navigation.NavController
 import com.arsen.medviser.R
 import com.arsen.medviser.components.BottomNavbar
 import com.arsen.medviser.components.ScreenHeader
+import com.arsen.medviser.models.AuthViewModel
 
 @Composable
-fun ExamResultsScreen(navController: NavController){
+fun ExamResultsScreen(
+    navController: NavController,
+    authViewModel: AuthViewModel
+){
     val scrollState = rememberScrollState()
 
     // Օրինակելի տվյալներ (հետագայում կստացվեն ViewModel-ից)
@@ -51,7 +55,7 @@ fun ExamResultsScreen(navController: NavController){
             )
         },
         topBar = {
-            ScreenHeader(title = "Քննության արդյունքներ", navController = navController)
+            ScreenHeader(title = "Քննության արդյունքներ", navController = navController, authViewModel = authViewModel)
         }
     ) { innerPadding ->
         Column(
