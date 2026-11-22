@@ -15,12 +15,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Configure Android Auth URL
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Install .NET MAUI workload
+        run: dotnet workload install maui-android
+
+      - name: Build & Publish Android APK
         env:
           AUTH_URL: ${{ secrets.AUTH_URL }}
         run: |
@@ -28,16 +37,24 @@ jobs:
             echo "::error::Missing GitHub Actions secret AUTH_URL"
             exit 1
           fi
-          printf '\nAUTH_URL=%s\n' "$AUTH_URL" >> local.properties
 
-      - name: Build APK
-        run: bash ./gradlew :app:assembleDebug
+          dotnet publish -f net9.0-android -c Release \
+            -p:AndroidPackageFormat=apk \
+            -p:ApplicationId=com.arsen.medviser \
+            -p:AuthUrl="$AUTH_URL"
 
       - name: Publish prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Medviser.apk
+          APK_PATH=$(find . -path "*/bin/Release/*/*-Signed.apk" | head -n 1)
+          
+          if [ -z "$APK_PATH" ]; then
+            echo "::error::Signed APK not found"
+            exit 1
+          fi
+
+          cp "$APK_PATH" Medviser.apk
 
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             if gh release view "$GITHUB_REF_NAME" --json assets \
