@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 
-namespace medviser_v1
+namespace medviser
 {
     public partial class App : Application
     {

@@ -1,6 +1,6 @@
 using Foundation;
 
-namespace medviser_v1
+namespace medviser
 {
     [Register("SceneDelegate")]
     public class SceneDelegate : MauiUISceneDelegate

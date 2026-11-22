@@ -1,7 +1,7 @@
 ﻿using Android.App;
 using Android.Runtime;
 
-namespace medviser_v1
+namespace medviser
 {
     [Application]
     public class MainApplication : MauiApplication

@@ -1,7 +1,7 @@
 ﻿using ObjCRuntime;
 using UIKit;
 
-namespace medviser_v1
+namespace medviser
 {
     public class Program
     {

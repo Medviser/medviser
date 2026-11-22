@@ -1,11 +1,10 @@
-﻿<Application xmlns:local="clr-namespace:medviser_v1"
-             x:Class="medviser_v1.App">
+﻿<Application xmlns:local="clr-namespace:medviser"
+             x:Class="medviser.App">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
-                <ResourceDictionary Source="Resources/Styles/AppStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
