@@ -23,7 +23,7 @@
 		<MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
 
 		<!-- Display name -->
-		<ApplicationTitle>medviser-v1</ApplicationTitle>
+		<ApplicationTitle>medviser</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.medviserv1</ApplicationId>
