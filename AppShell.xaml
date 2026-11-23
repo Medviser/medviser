@@ -1,11 +1,20 @@
 <Shell
     x:Class="medviser.AppShell"
     xmlns:local="clr-namespace:medviser"
+    xmlns:pages="clr-namespace:medviser.Pages"
+    Shell.FlyoutBehavior="Flyout"
     Title="medviser">
 
     <ShellContent
-        Title="Home"
+        Title="Գլխավոր"
         ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+        Route="MainPage"
+        SemanticProperties.Description="Գլխավոր" />
+
+    <ShellContent
+        Title="Մեր Մասին"
+        ContentTemplate="{DataTemplate pages:AboutPage}"
+        Route="AboutPage"
+        SemanticProperties.Description="Մեր մասին" />
 
 </Shell>

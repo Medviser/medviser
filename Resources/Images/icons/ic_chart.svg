@@ -1,0 +1,8 @@
+<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="tint-1" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feFlood flood-color="#000000" flood-opacity="1" result="tint" /><feComposite in="tint" in2="SourceGraphic" operator="in" result="maskedTint" /><feComposite in="tint" in2="SourceGraphic" operator="in" /></filter>
+  </defs>
+  <g filter="url(#tint-1)">
+    <path fill="#FFFFFF" d="M3.5,18.49l6,-6.01 4,4L22,6.92l-1.41,-1.41 -7.09,7.97 -4,-4L2,16.99z" />
+  </g>
+</svg>

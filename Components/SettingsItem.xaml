@@ -1,0 +1,44 @@
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="medviser.Components.SettingsItem"
+             x:Name="Root">
+
+    <Border Padding="16"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 12"
+            BackgroundColor="{AppThemeBinding Light=#14000000, Dark=#1FFFFFFF}">
+
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnTapped" />
+        </Border.GestureRecognizers>
+
+        <Grid ColumnDefinitions="Auto,*,Auto"
+              ColumnSpacing="16"
+              VerticalOptions="Center">
+
+            <Image Grid.Column="0"
+                   Source="{Binding IconSource, Source={x:Reference Root}}"
+                   HeightRequest="24"
+                   WidthRequest="24"
+                   VerticalOptions="Center">
+                <Image.Behaviors>
+                    <!-- You can use a static color or bind to a ViewModel property -->
+                    <toolkit:IconTintColorBehavior TintColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                </Image.Behaviors>
+            </Image>
+
+            <Label Grid.Column="1"
+                   Text="{Binding Title, Source={x:Reference Root}}"
+                   FontSize="15"
+                   VerticalOptions="Center"
+                   LineBreakMode="TailTruncation" />
+
+            <ContentView x:Name="TrailingHost"
+                         Grid.Column="2"
+                         Content="{Binding TrailingContent, Source={x:Reference Root}}"
+                         VerticalOptions="Center" />
+
+        </Grid>
+    </Border>
+
+</ContentView>

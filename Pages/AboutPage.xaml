@@ -1,0 +1,50 @@
+<ContentPage x:Class="medviser.Pages.AboutPage"
+             xmlns:components="clr-namespace:medviser.Components"
+             Title="Հավելվածի մասին">
+
+    <ScrollView Padding="12">
+        <VerticalStackLayout Spacing="12">
+
+            <!-- Լոգո / Logomark և տարբերակ -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                    <Image Source="logomark.png"
+                           HeightRequest="82"
+                           WidthRequest="180"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <Label x:Name="VersionLabel"
+                       Grid.Column="1"
+                       FontSize="16"
+                       FontFamily="OpenSans-Semibold"
+                       VerticalOptions="Center" />
+            </Grid>
+
+            <BoxView HeightRequest="2"
+                     Color="{AppThemeBinding Light=#E0E0E0, Dark=#3A3A3A}" />
+
+            <!-- Հավելվածի նկարագրությունը -->
+            <Label FontSize="16"
+                   LineBreakMode="WordWrap"
+                   Text="Medviser-ը մոբայլ հավելված է ՀՀ բուժաշխատողների համար։ Հիմնական նպատակը պատրաստումն է մասնագիտական գործունեության հավաստագրման թեստերին, որոնք թողարկում է ԱԱԻ-ի Մասնագիտական գործունեության հավաստագրման ազգային կենտրոնը (ՄԳՀԱԿ)։ Լրացուցիչ գործառույթներն են կլինիկական հաշվիչները, ուղեցույցները և մասնագիտական տեղեկատուն։" />
+
+            <BoxView HeightRequest="2"
+                     Color="{AppThemeBinding Light=#E0E0E0, Dark=#3A3A3A}" />
+
+            <components:SettingsItem Title="Գնահատել հավելվածը"
+                                     IconSource="ic_star.png"
+                                     Clicked="OnRateAppClicked" />
+
+            <components:SettingsItem Title="Կապ մեզ հետ"
+                                     IconSource="ic_feedback.png"
+                                     Clicked="OnContactUsClicked" />
+
+            <components:SettingsItem Title="Կիսվել հավելվածով"
+                                     IconSource="ic_share.png"
+                                     Clicked="OnShareAppClicked" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
