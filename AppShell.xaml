@@ -1,5 +1,7 @@
 <Shell
     x:Class="medviser.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:medviser"
     xmlns:pages="clr-namespace:medviser.Pages"
     Shell.FlyoutBehavior="Flyout"
@@ -16,5 +18,17 @@
         ContentTemplate="{DataTemplate pages:AboutPage}"
         Route="AboutPage"
         SemanticProperties.Description="Մեր մասին" />
+
+    <ShellContent
+        Title="Ձեռքբերումներ"
+        ContentTemplate="{DataTemplate pages:AchievementsPage}"
+        Route="AchievementsPage"
+        SemanticProperties.Description="Ձեռքբերումներ" />
+
+    <ShellContent
+        Title="Նույնականացում"
+        ContentTemplate="{DataTemplate pages:AuthPage}"
+        Route="AuthPage"
+        SemanticProperties.Description="Նույնականացում" />
 
 </Shell>

@@ -1,0 +1,58 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:medviser.Views"
+             x:Class="medviser.Pages.AuthPage"
+             Title="Նույնականացում">
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="8">
+
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*,*"
+              Padding="12,8,12,0"
+              ColumnSpacing="8">
+
+            <Button x:Name="LoginTabButton"
+                    Grid.Column="0"
+                    Text="Մուտք"
+                    Clicked="OnSelectLoginTab" />
+
+            <Button x:Name="RegisterTabButton"
+                    Grid.Column="1"
+                    Text="Գրանցում"
+                    Clicked="OnSelectRegisterTab" />
+        </Grid>
+
+        <ScrollView Grid.Row="1" Padding="16">
+            <VerticalStackLayout Spacing="12" Padding="0,0,0,28">
+
+                <Label x:Name="ErrorLabel"
+                       IsVisible="False"
+                       FontSize="13"
+                       TextColor="#D32F2F"
+                       LineBreakMode="WordWrap" />
+
+                <Label x:Name="InfoLabel"
+                       IsVisible="False"
+                       FontSize="13"
+                       TextColor="#1565C0"
+                       LineBreakMode="WordWrap" />
+
+                <views:LoginView x:Name="LoginViewControl"
+                                 IsVisible="True"
+                                 LoginSubmitted="OnLoginSubmitted"
+                                 GoogleSignInRequested="OnGoogleSignInRequested"
+                                 GitHubSignInRequested="OnGitHubSignInRequested" />
+
+                <views:RegisterView x:Name="RegisterViewControl"
+                                    IsVisible="False"
+                                    RegisterSubmitted="OnRegisterSubmitted"
+                                    OpenOtpRequested="OnOpenOtpRequested"
+                                    VerifyOtpSubmitted="OnVerifyOtpSubmitted"
+                                    ResendOtpRequested="OnResendOtpRequested" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+
+</ContentPage>

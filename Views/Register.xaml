@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="medviser.Views.RegisterView">
+
+    <VerticalStackLayout Spacing="10">
+
+        <!-- Գրանցման ձև -->
+        <VerticalStackLayout x:Name="FormPanel"
+                             IsVisible="True"
+                             Spacing="10">
+
+            <Label Text="Ստեղծեք հաշիվ Medviser համակարգում"
+                   FontSize="14"
+                   Opacity="0.8" />
+
+            <Label Text="Անուն *" FontSize="13" FontAttributes="Bold" />
+            <Entry x:Name="FirstNameEntry" Placeholder="Անուն" />
+
+            <Label Text="Ազգանուն *" FontSize="13" FontAttributes="Bold" />
+            <Entry x:Name="LastNameEntry" Placeholder="Ազգանուն" />
+
+            <Label Text="Էլ. փոստ *" FontSize="13" FontAttributes="Bold" />
+            <Entry x:Name="EmailEntry"
+                   Keyboard="Email"
+                   Placeholder="example@mail.com" />
+
+            <Label Text="Մասնագիտություն" FontSize="13" FontAttributes="Bold" />
+            <Picker x:Name="SpecialtyPicker" Title="Ընտրեք մասնագիտությունը" />
+
+            <Label Text="Մասնագիտական կարգավիճակ" FontSize="13" FontAttributes="Bold" />
+            <Picker x:Name="StatusPicker" Title="Ընտրեք կարգավիճակը" />
+
+            <Label Text="Աշխատավայր (կլինիկա / համալսարան)" FontSize="13" FontAttributes="Bold" />
+            <Entry x:Name="WorkplaceEntry" Placeholder="Աշխատավայր" />
+
+            <Label Text="Բուժաշխատողների ռեգիստրի համար" FontSize="13" FontAttributes="Bold" />
+            <Entry x:Name="RegistryNumberEntry" Placeholder="Ռեգիստրի համար" />
+
+            <Label Text="Գաղտնաբառ *" FontSize="13" FontAttributes="Bold" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Entry x:Name="PasswordEntry"
+                       Grid.Column="0"
+                       IsPassword="True"
+                       Placeholder="Մուտքագրեք գաղտնաբառը" />
+                <Button x:Name="TogglePasswordButton"
+                        Grid.Column="1"
+                        Text="Ցույց տալ"
+                        Clicked="OnTogglePassword" />
+            </Grid>
+
+            <HorizontalStackLayout Spacing="8" Padding="0,4">
+                <CheckBox x:Name="TermsCheckBox" VerticalOptions="Center" />
+                <Label Text="Համաձայն եմ օգտագործման պայմաններին և անձնական տվյալների մշակմանը"
+                       FontSize="12"
+                       LineBreakMode="WordWrap"
+                       WidthRequest="280"
+                       VerticalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTermsTapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </HorizontalStackLayout>
+
+            <Button x:Name="SubmitButton"
+                    Text="Գրանցվել"
+                    HeightRequest="50"
+                    Clicked="OnSubmitClicked" />
+
+            <Button x:Name="OpenOtpButton"
+                    Text="Արդեն գրանցվել եմ, հաստատել կոդով"
+                    BackgroundColor="Transparent"
+                    Clicked="OnOpenOtpClicked" />
+
+        </VerticalStackLayout>
+
+        <!-- OTP հաստատման վահանակ -->
+        <VerticalStackLayout x:Name="OtpPanel"
+                             IsVisible="False"
+                             Spacing="10">
+
+            <Label x:Name="OtpPromptLabel"
+                   FontSize="14"
+                   Opacity="0.85"
+                   LineBreakMode="WordWrap" />
+
+            <Label Text="Հաստատման կոդ *" FontSize="13" FontAttributes="Bold" />
+            <Entry x:Name="OtpCodeEntry"
+                   Keyboard="Numeric"
+                   MaxLength="8"
+                   Placeholder="Մուտքագրեք կոդը" />
+
+            <Button x:Name="VerifyOtpButton"
+                    Text="Հաստատել"
+                    HeightRequest="50"
+                    Clicked="OnVerifyOtpClicked" />
+
+            <Button x:Name="ResendOtpButton"
+                    Text="Նորից ուղարկել կոդը"
+                    BackgroundColor="Transparent"
+                    Clicked="OnResendOtpClicked" />
+
+            <Button x:Name="BackButton"
+                    Text="Վերադառնալ գրանցման դաշտերին"
+                    BackgroundColor="Transparent"
+                    Clicked="OnBackClicked" />
+
+        </VerticalStackLayout>
+
+    </VerticalStackLayout>
+
+</ContentView>

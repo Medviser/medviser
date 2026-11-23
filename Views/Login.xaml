@@ -1,0 +1,60 @@
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="medviser.Views.LoginView">
+
+    <VerticalStackLayout Spacing="10">
+
+        <Label Text="Մուտք գործել Medviser համակարգ"
+               FontSize="14"
+               Opacity="0.8" />
+
+        <Label Text="Էլ. փոստ *" FontSize="13" FontAttributes="Bold" />
+        <Entry x:Name="EmailEntry"
+               Keyboard="Email"
+               Placeholder="example@mail.com" />
+
+        <Label Text="Գաղտնաբառ *" FontSize="13" FontAttributes="Bold" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Entry x:Name="PasswordEntry"
+                   Grid.Column="0"
+                   IsPassword="True"
+                   Placeholder="Մուտքագրեք գաղտնաբառը" />
+            <Button x:Name="TogglePasswordButton"
+                    Grid.Column="1"
+                    Text="Ցույց տալ"
+                    Clicked="OnTogglePassword" />
+        </Grid>
+
+        <HorizontalStackLayout Spacing="8" Padding="0,4">
+            <CheckBox x:Name="RememberMeCheckBox" VerticalOptions="Center" />
+            <Label Text="Հիշիր ինձ"
+                   FontSize="13"
+                   VerticalOptions="Center">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnRememberMeTapped" />
+                </Label.GestureRecognizers>
+            </Label>
+        </HorizontalStackLayout>
+
+        <Button x:Name="SubmitButton"
+                Text="Մուտք"
+                HeightRequest="50"
+                Clicked="OnSubmitClicked" />
+
+        <BoxView HeightRequest="2"
+                 Color="{AppThemeBinding Light=#E0E0E0, Dark=#3A3A3A}"
+                 Margin="0,4" />
+
+        <Button x:Name="GoogleButton"
+                Text="Շարունակել Google-ով"
+                HeightRequest="48"
+                Clicked="OnGoogleClicked" />
+
+        <Button x:Name="GitHubButton"
+                Text="Շարունակել GitHub-ով"
+                HeightRequest="48"
+                Clicked="OnGitHubClicked" />
+
+    </VerticalStackLayout>
+
+</ContentView>

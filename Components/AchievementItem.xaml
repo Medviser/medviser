@@ -1,0 +1,48 @@
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="medviser.Components.AchievementItem"
+             x:Name="Root">
+
+    <Border x:Name="CardBorder"
+            Padding="14"
+            StrokeThickness="1"
+            Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+            StrokeShape="RoundRectangle 12"
+            BackgroundColor="{AppThemeBinding Light=#14000000, Dark=#1FFFFFFF}">
+
+        <Grid ColumnDefinitions="52,*,Auto"
+              ColumnSpacing="14"
+              VerticalOptions="Center">
+
+            <Image x:Name="IconImage"
+                   Grid.Column="0"
+                   Source="{Binding ImageSource, Source={x:Reference Root}}"
+                   HeightRequest="48"
+                   WidthRequest="48"
+                   Aspect="AspectFit"
+                   VerticalOptions="Center" />
+
+            <VerticalStackLayout Grid.Column="1"
+                                 Spacing="4"
+                                 VerticalOptions="Center">
+                <Label Text="{Binding Title, Source={x:Reference Root}}"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       LineBreakMode="TailTruncation" />
+
+                <Label Text="{Binding Description, Source={x:Reference Root}}"
+                       FontSize="13"
+                       LineBreakMode="WordWrap"
+                       Opacity="0.85" />
+            </VerticalStackLayout>
+
+            <Label x:Name="StatusBadge"
+                   Grid.Column="2"
+                   FontSize="12"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center" />
+
+        </Grid>
+    </Border>
+
+</ContentView>
