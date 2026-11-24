@@ -30,12 +30,12 @@ import androidx.navigation.NavController
 import com.arsen.medviser.R
 import com.arsen.medviser.Screen
 import com.arsen.medviser.components.ScreenHeader
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.medviser.models.view.AuthViewClient
 
 @Composable
 fun WrongAnswersScreen(
     navController: NavController,
-    authViewModel: AuthViewModel
+    authViewClient: AuthViewClient
 ){
     val scrollState = rememberScrollState()
 
@@ -45,7 +45,7 @@ fun WrongAnswersScreen(
                 title = "Սխալ պատասխաններ",
                 navController = navController,
                 backRoute = Screen.StatsScreen.route,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
     ) { innerPadding ->

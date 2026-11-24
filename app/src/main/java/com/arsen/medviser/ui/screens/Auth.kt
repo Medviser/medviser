@@ -14,26 +14,25 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.arsen.medviser.components.ScreenHeader
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.medviser.models.view.AuthViewClient
 import com.arsen.medviser.ui.LoginContent
 import com.arsen.medviser.ui.RegistrationContent
 
 @Composable
 fun AuthScreen(
     navController: NavController,
-    authViewModel: AuthViewModel
+    authViewClient: AuthViewClient
 ) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Մուտք", "Գրանցում")
-    val isSubmitting = authViewModel.isSubmitting
+    val isSubmitting = authViewClient.isSubmitting
 
     Scaffold(
         topBar = {
             Column {
-                ScreenHeader(title = "Նույնականացում", navController = navController, authViewModel=authViewModel)
+                ScreenHeader(title = "Նույնականացում", navController = navController, authViewClient=authViewClient)
                 PrimaryTabRow(selectedTabIndex = selectedTabIndex) {
                     tabs.forEachIndexed { index, title ->
                         Tab(
@@ -41,7 +40,7 @@ fun AuthScreen(
                             enabled = !isSubmitting,
                             onClick = {
                                 if (selectedTabIndex != index) {
-                                    authViewModel.clearMessages()
+                                    authViewClient.clearMessages()
                                 }
                                 selectedTabIndex = index
                             },
@@ -66,12 +65,12 @@ fun AuthScreen(
             when (selectedTabIndex) {
                 0 -> LoginContent(
                     innerPadding = innerPadding,
-                    authViewModel = authViewModel,
+                    authViewClient = authViewClient,
                     onLoggedIn = { navController.popBackStack() }
                 )
                 1 -> RegistrationContent(
                     innerPadding = innerPadding,
-                    authViewModel = authViewModel,
+                    authViewClient = authViewClient,
                     onEmailVerified = { selectedTabIndex = 0 }
                 )
             }

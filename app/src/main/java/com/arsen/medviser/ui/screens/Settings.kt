@@ -30,8 +30,8 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.arsen.medviser.models.AuthViewModel
-import com.arsen.medviser.models.ThemeViewModel
+import com.arsen.medviser.models.view.AuthViewClient
+import com.arsen.medviser.models.view.ThemeViewModel
 
 @Composable
 fun SettingsScreen(
@@ -39,7 +39,7 @@ fun SettingsScreen(
     themeViewModel: ThemeViewModel = viewModel(
         viewModelStoreOwner = LocalActivity.current as ComponentActivity
     ),
-    authViewModel: AuthViewModel
+    authViewClient: AuthViewClient
 ) {
     val scrollState = rememberScrollState()
     var notificationsEnabled by remember { mutableStateOf(true) }
@@ -48,8 +48,8 @@ fun SettingsScreen(
     val isDarkTheme = userDarkPreference ?: isSystemInDarkTheme()
 
     LaunchedEffect(Unit) {
-        if (authViewModel.currentUser == null && !authViewModel.isSubmitting) {
-            authViewModel.refreshSession()
+        if (authViewClient.currentUser == null && !authViewClient.isSubmitting) {
+            authViewClient.refreshSession()
         }
     }
 
@@ -61,7 +61,7 @@ fun SettingsScreen(
             )
         },
         topBar = {
-            ScreenHeader(title = "Կարգավորումներ", navController = navController, authViewModel = authViewModel)
+            ScreenHeader(title = "Կարգավորումներ", navController = navController, authViewClient = authViewClient)
         }
     ) { innerPadding ->
         Column(
@@ -136,15 +136,15 @@ fun SettingsScreen(
                 onClick = { navController.navigate(Screen.PassChangeScreen.route) }
             )
             SettingsItem(
-                title = if (authViewModel.currentUser != null) {
-                    "Ելք (${authViewModel.currentUser?.email ?: authViewModel.currentUser?.name ?: ""})"
+                title = if (authViewClient.currentUser != null) {
+                    "Ելք (${authViewClient.currentUser?.email ?: authViewClient.currentUser?.name ?: ""})"
                 } else {
                     "Ելք"
                 },
                 icon = painterResource(R.drawable.ic_logout),
                 onClick = {
-                    if (!authViewModel.isSubmitting) {
-                        authViewModel.logout()
+                    if (!authViewClient.isSubmitting) {
+                        authViewClient.logout()
                     }
                 }
             )

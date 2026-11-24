@@ -20,7 +20,7 @@ import com.arsen.medviser.components.AnswerCard
 import com.arsen.medviser.components.AnswerSheet
 import com.arsen.medviser.components.AnswerStatus
 import com.arsen.medviser.components.ScreenHeader
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.medviser.models.view.AuthViewClient
 
 enum class QuestionFlow {
     PRACTICE,
@@ -30,7 +30,7 @@ enum class QuestionFlow {
 }
 
 @Composable
-fun QuestionsScreen(navController: NavController, flow: QuestionFlow = QuestionFlow.PRACTICE, authViewModel: AuthViewModel) {
+fun QuestionsScreen(navController: NavController, flow: QuestionFlow = QuestionFlow.PRACTICE, authViewClient: AuthViewClient) {
     var selectedOption by remember { mutableStateOf<String?>(null) }
 
     var showBottomSheet by remember { mutableStateOf(false) }
@@ -56,7 +56,7 @@ fun QuestionsScreen(navController: NavController, flow: QuestionFlow = QuestionF
                 navController = navController,
                 backRoute = if (flow === QuestionFlow.PRACTICE) Screen.CategoryScreen.withArgs("Ընտանեկան բժշկություն") else Screen.HomeScreen.route,
                 description = if(isExam) "Մնացել է՝ 30:00" else null,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         },
         floatingActionButtonPosition = if(isRandom) FabPosition.End else FabPosition.Center,

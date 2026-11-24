@@ -18,18 +18,18 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arsen.medviser.R
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.medviser.models.view.AuthViewClient
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegistrationContent(
     innerPadding: PaddingValues,
-    authViewModel: AuthViewModel,
+    authViewClient: AuthViewClient,
     onEmailVerified: () -> Unit = {}
 ) {
     val scrollState = rememberScrollState()
-    val isEnabled = !authViewModel.isSubmitting
-    val pendingEmail = authViewModel.pendingVerificationEmail
+    val isEnabled = !authViewClient.isSubmitting
+    val pendingEmail = authViewClient.pendingVerificationEmail
 
     var firstName by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
@@ -250,7 +250,7 @@ fun RegistrationContent(
 
             Button(
                 onClick = {
-                    authViewModel.register(
+                    authViewClient.register(
                         firstName = firstName,
                         lastName = lastName,
                         email = email,
@@ -269,57 +269,80 @@ fun RegistrationContent(
                 shape = RoundedCornerShape(12.dp),
             ) {
                 Text(
-                    text = if (authViewModel.isSubmitting) "Գրանցվում է…" else "Գրանցվել",
+                    text = if (authViewClient.isSubmitting) "Գրանցվում է…" else "Գրանցվել",
                     fontSize = 16.sp
                 )
             }
 
             TextButton(
-                onClick = { authViewModel.openVerification(email) },
+                onClick = { authViewClient.openVerification(email) },
                 enabled = isEnabled && email.isNotBlank()
             ) {
-                Text("Արդեն գրանցվել եմ, հաստատել կոդով")
+                Text("Արդեն գրանցվել եմ, ուղարկել հաստատման հղումը")
             }
         } else {
-            var otpCode by remember(pendingEmail) { mutableStateOf("") }
-
-            Text(
-                text = "Մուտքագրեք $pendingEmail հասցեին ուղարկված հաստատման կոդը",
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            OutlinedTextField(
-                value = otpCode,
-                onValueChange = { input -> otpCode = input.filter { it.isDigit() } },
-                label = { Text("Հաստատման կոդ *") },
-                enabled = isEnabled,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            Card(
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Հաստատեք ձեր էլ․ փոստը",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = "Հաստատման հղումն ուղարկվել է $pendingEmail հասցեին։ Բացեք նամակը, սեղմեք հղմանը, ապա վերադարձեք և մուտք գործեք։",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            OutlinedButton(
+                onClick = { authViewClient.resendVerificationLink() },
+                enabled = isEnabled,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
                 shape = RoundedCornerShape(12.dp)
-            )
+            ) {
+                Text(
+                    text = if (authViewClient.isSubmitting) "Ուղարկվում է…" else "Նորից ուղարկել հղումը"
+                )
+            }
 
             Button(
-                onClick = { authViewModel.verifyOtp(otpCode, onEmailVerified) },
-                enabled = isEnabled && otpCode.isNotBlank(),
+                onClick = {
+                    authViewClient.clearVerification()
+                    onEmailVerified()
+                },
+                enabled = isEnabled,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text(text = "Հաստատել", fontSize = 16.sp)
+                Text("Անցնել մուտքի էջ", fontSize = 16.sp)
             }
 
             TextButton(
-                onClick = { authViewModel.resendOtp() },
-                enabled = isEnabled
+                onClick = { authViewClient.clearVerification() },
+                enabled = isEnabled,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Նորից ուղարկել կոդը")
+                Text("Փոխել տվյալները / Վերադառնալ գրանցման ձևին")
             }
         }
 
-        authViewModel.errorMessage?.let { msg ->
+        authViewClient.errorMessage?.let { msg ->
             Text(
                 text = msg,
                 color = MaterialTheme.colorScheme.error,
@@ -327,7 +350,7 @@ fun RegistrationContent(
             )
         }
 
-        authViewModel.infoMessage?.let { msg ->
+        authViewClient.infoMessage?.let { msg ->
             Text(
                 text = msg,
                 color = MaterialTheme.colorScheme.primary,
@@ -335,4 +358,5 @@ fun RegistrationContent(
             )
         }
     }
+    Spacer(modifier = Modifier.height(80.dp))
 }

@@ -1,7 +1,6 @@
 package com.arsen.medviser.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -18,7 +17,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.arsen.medviser.R
 import com.arsen.medviser.Screen
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.medviser.models.view.AuthViewClient
 
 @Composable
 fun ScreenHeader(
@@ -27,7 +26,7 @@ fun ScreenHeader(
     backRoute: String = Screen.HomeScreen.route,
     description: String? = null,
     isAuth: Boolean = false,
-    authViewModel: AuthViewModel
+    authViewClient: AuthViewClient
 ) {
     TopAppBar(
         title = {
@@ -54,7 +53,7 @@ fun ScreenHeader(
         },
         actions = {
             if(!isAuth){
-                AuthButton(navController, authViewModel)
+                AuthButton(navController, authViewClient)
             }
         }
     )

@@ -2,13 +2,13 @@ package com.arsen.medviser
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.data.network.NetworkModule
+import com.arsen.medviser.models.view.AuthViewClient
 import com.arsen.medviser.ui.screens.ChangePasswordScreen
 import com.arsen.medviser.ui.screens.AboutScreen
 import com.arsen.medviser.ui.screens.AchievementsScreen
@@ -28,61 +28,61 @@ import com.arsen.medviser.ui.screens.WrongAnswersScreen
 @Composable
 fun Navigation(){
     val navController = rememberNavController()
-    val authViewModel: AuthViewModel = viewModel()
+    val authViewClient = AuthViewClient(NetworkModule.retrofit)
 
-    LaunchedEffect(authViewModel) {
-        authViewModel.refreshSession()
+    LaunchedEffect(authViewClient) {
+        authViewClient.refreshSession()
     }
     NavHost(navController, startDestination = Screen.HomeScreen.route){
         composable(route = Screen.HomeScreen.route){
             HomeScreen(
                 navController = navController,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.AchievementScreen.route){
             AchievementsScreen(
                 navController = navController,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.QuestionScreen.route){
             QuestionsScreen(
                 navController = navController,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.HardestScreen.route){
             QuestionsScreen(
                 navController = navController,
                 flow = QuestionFlow.HARD_QUESTION,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.RandomQuestionScreen.route){
             QuestionsScreen(
                 navController = navController,
                 flow = QuestionFlow.RANDOM_QUESTION,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.ExamQuestionScreen.route){
             QuestionsScreen(
                 navController = navController,
                 flow = QuestionFlow.EXAM,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.ExamScreen.route){
             ExamResultsScreen(
                 navController = navController,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.SettingsScreen.route){
             SettingsScreen(
                 navController = navController,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.ResourceScreen.route){
@@ -91,25 +91,25 @@ fun Navigation(){
         composable(route = Screen.StatsScreen.route){
             StatsScreen(
                 navController = navController,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.ProfileScreen.route){
             ProfileScreen(
                 navController = navController,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.AboutScreen.route){
             AboutScreen(
                 navController = navController,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.CategoryScreen.route){
             CategoriesScreen(
                 navController = navController,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(
@@ -125,25 +125,25 @@ fun Navigation(){
             QuestionListScreen(
                 navController = navController,
                 name = entry.arguments?.getString("category"),
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.WrongAnswersScreen.route){
             WrongAnswersScreen(
                 navController = navController,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.PassChangeScreen.route){
             ChangePasswordScreen(
                 navController = navController,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
         composable(route = Screen.AuthScreen.route){
             AuthScreen(
                 navController = navController,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
     }

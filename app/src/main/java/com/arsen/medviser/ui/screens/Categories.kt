@@ -12,12 +12,12 @@ import com.arsen.medviser.Screen
 import com.arsen.medviser.components.BottomNavbar
 import com.arsen.medviser.components.CategoryCard
 import com.arsen.medviser.components.ScreenHeader
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.medviser.models.view.AuthViewClient
 
 @Composable
 fun CategoriesScreen(
     navController: NavController,
-    authViewModel: AuthViewModel
+    authViewClient: AuthViewClient
 ) {
     Scaffold(
         bottomBar = {
@@ -30,7 +30,7 @@ fun CategoriesScreen(
             ScreenHeader(
                 title = "Մասնագիտություններ",
                 navController = navController,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
     ) { innerPadding ->

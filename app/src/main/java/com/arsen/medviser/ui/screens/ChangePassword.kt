@@ -17,12 +17,12 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.arsen.medviser.R
 import com.arsen.medviser.components.ScreenHeader
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.medviser.models.view.AuthViewClient
 
 @Composable
 fun ChangePasswordScreen(
     navController: NavController,
-    authViewModel: AuthViewModel
+    authViewClient: AuthViewClient
 ) {
     val scrollState = rememberScrollState()
 
@@ -33,7 +33,7 @@ fun ChangePasswordScreen(
 
     Scaffold(
         topBar = {
-            ScreenHeader(title = "Փոխել գաղտնաբառը", navController = navController, isAuth = true, authViewModel = authViewModel)
+            ScreenHeader(title = "Փոխել գաղտնաբառը", navController = navController, isAuth = true, authViewClient = authViewClient)
         }
     ) { innerPadding ->
         Column(

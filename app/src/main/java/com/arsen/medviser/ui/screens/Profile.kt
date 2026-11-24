@@ -13,15 +13,15 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.arsen.medviser.Screen
 import com.arsen.medviser.components.ScreenHeader
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.medviser.models.view.AuthViewClient
 
 @Composable
 fun ProfileScreen(
     navController: NavController,
-    authViewModel: AuthViewModel
+    authViewClient: AuthViewClient
 ) {
     val scrollState = rememberScrollState()
-    val currentUser = authViewModel.currentUser
+    val currentUser = authViewClient.currentUser
 
     var fullName by remember { mutableStateOf("Անուն ազգանուն") }
     var phoneOrEmail by remember { mutableStateOf("name@example.com") }
@@ -30,8 +30,8 @@ fun ProfileScreen(
     var registryNumber by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
-        if (authViewModel.currentUser == null && !authViewModel.isSubmitting) {
-            authViewModel.refreshSession()
+        if (authViewClient.currentUser == null && !authViewClient.isSubmitting) {
+            authViewClient.refreshSession()
         }
     }
 
@@ -48,7 +48,7 @@ fun ProfileScreen(
 
     Scaffold(
         topBar = {
-            ScreenHeader(title = "Ձեր պրոֆիլը", navController = navController, authViewModel = authViewModel)
+            ScreenHeader(title = "Ձեր պրոֆիլը", navController = navController, authViewClient = authViewClient)
         }
     ) { innerPadding ->
         Column(

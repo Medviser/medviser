@@ -14,7 +14,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
-import com.arsen.medviser.models.ThemeViewModel
+import com.arsen.medviser.models.view.ThemeViewModel
 import com.arsen.medviser.ui.theme.MedviserTheme
 
 class MainActivity : ComponentActivity() {

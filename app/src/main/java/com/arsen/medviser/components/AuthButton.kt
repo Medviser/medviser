@@ -8,25 +8,24 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.arsen.medviser.R
 import com.arsen.medviser.Screen
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.medviser.models.view.AuthViewClient
 
 @Composable
 fun AuthButton(
     navController: NavController,
-    authViewModel: AuthViewModel
+    authViewClient: AuthViewClient
 ) {
     val navBackStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry.value?.destination?.route
-    val currentUser = authViewModel.currentUser
+    val currentUser = authViewClient.currentUser
 
     LaunchedEffect(Unit) {
-        if (currentUser == null && !authViewModel.isSubmitting) {
-            authViewModel.refreshSession()
+        if (currentUser == null && !authViewClient.isSubmitting) {
+            authViewClient.refreshSession()
         }
     }
 
@@ -43,8 +42,8 @@ fun AuthButton(
 
     if (currentUser != null) {
         IconButton(
-            onClick = { authViewModel.logout() },
-            enabled = !authViewModel.isSubmitting
+            onClick = { authViewClient.logout() },
+            enabled = !authViewClient.isSubmitting
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_logout),

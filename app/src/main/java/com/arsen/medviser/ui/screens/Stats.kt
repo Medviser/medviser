@@ -32,7 +32,7 @@ import com.arsen.medviser.components.QuestionStats
 import com.arsen.medviser.components.ScreenHeader
 import com.arsen.medviser.components.stats.ActivityCalendarCard
 import com.arsen.medviser.components.stats.TopicStatCard
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.medviser.models.view.AuthViewClient
 
 fun readinessIndex(
     answeredQuestionCount: Int,
@@ -49,7 +49,7 @@ fun readinessIndex(
 }
 
 @Composable
-fun StatsScreen(navController: NavController, authViewModel: AuthViewModel){
+fun StatsScreen(navController: NavController, authViewClient: AuthViewClient){
     val scrollState = rememberScrollState()
     val activityLevels = listOf(
         0, 1, 3, 2, 0, 4, 1,
@@ -60,7 +60,7 @@ fun StatsScreen(navController: NavController, authViewModel: AuthViewModel){
     val recentAnswers = List(100) { index -> index < 90 }
     Scaffold(
         topBar = {
-            ScreenHeader(title = "Վիճակագրություն", navController = navController, authViewModel = authViewModel)
+            ScreenHeader(title = "Վիճակագրություն", navController = navController, authViewClient = authViewClient)
         }
     ) { innerPadding ->
         Column(

@@ -1,4 +1,4 @@
-package com.arsen.medviser.models
+package com.arsen.medviser.models.view
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

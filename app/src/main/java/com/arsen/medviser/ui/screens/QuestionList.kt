@@ -13,10 +13,10 @@ import com.arsen.medviser.components.BottomNavbar
 import com.arsen.medviser.components.CategoryCard
 import com.arsen.medviser.components.QuestionStats
 import com.arsen.medviser.components.ScreenHeader
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.medviser.models.view.AuthViewClient
 
 @Composable
-fun QuestionListScreen(navController: NavController, name: String?, authViewModel: AuthViewModel) {
+fun QuestionListScreen(navController: NavController, name: String?, authViewClient: AuthViewClient) {
     Scaffold(
         bottomBar = {
             BottomNavbar(
@@ -29,7 +29,7 @@ fun QuestionListScreen(navController: NavController, name: String?, authViewMode
                 title = name ?: "Բաժիններ",
                 navController = navController,
                 backRoute = Screen.CategoryScreen.route,
-                authViewModel = authViewModel
+                authViewClient = authViewClient
             )
         }
     ) { innerPadding ->

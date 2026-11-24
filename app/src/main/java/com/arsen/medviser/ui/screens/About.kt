@@ -1,6 +1,5 @@
 package com.arsen.medviser.ui.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,19 +25,19 @@ import com.arsen.medviser.R
 import com.arsen.medviser.components.Logomark
 import com.arsen.medviser.components.ScreenHeader
 import com.arsen.medviser.components.SettingsItem
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.medviser.models.view.AuthViewClient
 
 @Composable
 fun AboutScreen(
     navController: NavController,
-    authViewModel: AuthViewModel
+    authViewClient: AuthViewClient
 ){
     val scrollState = rememberScrollState()
     val version = BuildConfig.VERSION_NAME
     val appId = BuildConfig.APPLICATION_ID
     Scaffold(
         topBar = {
-            ScreenHeader(title = "Հավելվածի մասին", navController = navController, authViewModel = authViewModel)
+            ScreenHeader(title = "Հավելվածի մասին", navController = navController, authViewClient = authViewClient)
         }
     ) { innerPadding ->
         Column(

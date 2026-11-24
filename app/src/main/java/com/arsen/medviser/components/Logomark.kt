@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.arsen.medviser.R
-import com.arsen.medviser.models.ThemeViewModel
+import com.arsen.medviser.models.view.ThemeViewModel
 
 @Composable
 fun Logomark(themeViewModel: ThemeViewModel = viewModel(

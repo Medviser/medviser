@@ -17,12 +17,12 @@ import com.arsen.medviser.components.DashboardCard
 import com.arsen.medviser.components.DashboardCardSmall
 import com.arsen.medviser.components.Logomark
 import com.arsen.medviser.components.QuestionStats
-import com.arsen.medviser.models.AuthViewModel
+import com.arsen.medviser.models.view.AuthViewClient
 
 @Composable
 fun HomeScreen(
     navController: NavController,
-    authViewModel: AuthViewModel
+    authViewClient: AuthViewClient
 ) {
     val scrollState = rememberScrollState()
     Scaffold(
@@ -38,7 +38,7 @@ fun HomeScreen(
                     Logomark()
                 },
                 actions = {
-                    AuthButton(navController, authViewModel)
+                    AuthButton(navController, authViewClient)
                 }
             )
         }
