@@ -13,15 +13,18 @@
 .externalNativeBuild
 .cxx
 local.properties
+
 # Additional Rules for security
 *.jks
 *.keystore
 keystore.properties
 signing.properties
+
 # Environment files
 .env
 .env*
 secrets.properties
+
 # Firebase config
 google-services.json
 GoogleService-Info.plist
