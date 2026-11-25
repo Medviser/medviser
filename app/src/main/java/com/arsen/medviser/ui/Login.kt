@@ -1,7 +1,5 @@
 package com.arsen.medviser.ui
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -12,7 +10,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
@@ -22,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arsen.medviser.R
 import com.arsen.medviser.models.view.AuthViewClient
-import androidx.core.net.toUri
 
 @Composable
 fun LoginContent(
@@ -38,14 +34,6 @@ fun LoginContent(
     var isPasswordVisible by remember { mutableStateOf(false) }
 
     val isEnabled = !authViewClient.isSubmitting
-
-    val context = LocalContext.current
-
-    fun openOAuthUrl(path: String) {
-        val uri = "http://10.0.2.2:8080/$path".toUri()
-        val intent = Intent(Intent.ACTION_VIEW, uri)
-        context.startActivity(intent)
-    }
 
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -169,20 +157,5 @@ fun LoginContent(
                 fontSize = 16.sp
             )
         }
-
-        HorizontalDivider(thickness = 2.dp)
-
-        OutlinedButton(
-            onClick = { openOAuthUrl("login/google") },
-            enabled = isEnabled,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            shape = RoundedCornerShape(12.dp),
-        ) {
-            Text(text = "Շարունակել Google-ով", fontSize = 16.sp)
-        }
-
-        Spacer(modifier = Modifier.height(80.dp))
     }
 }
