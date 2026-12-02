@@ -46,10 +46,10 @@ fun BottomNavbar(
             filled = true
         ),
         BottomNavigationItem(
-            title = "Ձեռքբերումներ",
-            selectedIcon = R.drawable.ic_trophy_filled,
-            unselectedIcon = R.drawable.ic_trophy_outlined,
-            route = Screen.AchievementScreen.route,
+            title = "Էջանիշներ",
+            selectedIcon = R.drawable.ic_bookmarks,
+            unselectedIcon = R.drawable.ic_bookmarks_outlined,
+            route = Screen.BookmarksScreen.route,
             filled = false
         ),
         BottomNavigationItem(
@@ -58,7 +58,7 @@ fun BottomNavbar(
             unselectedIcon = R.drawable.ic_settings_outlined,
             route = Screen.SettingsScreen.route,
             filled = false
-        )
+        ),
     )
 
     FlexibleBottomAppBar(

@@ -117,9 +117,7 @@ fun HomeScreen(
                         title = "Էջանիշներ",
                         iconRes = R.drawable.ic_bookmarks,
                         modifier = Modifier.weight(1f),
-                        onClick = {
-                            // TODO: Բացել Էջանիշների ցանկը
-                        }
+                        onClick = { navController.navigate(Screen.BookmarksScreen.route) }
                     )
                     DashboardCard(
                         title = "Պատմություն",

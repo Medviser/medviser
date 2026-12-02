@@ -7,7 +7,7 @@ sealed class Screen(val route: String) {
     object HardestScreen: Screen("questions/hard")
     object RandomQuestionScreen: Screen("questions/random")
     object ExamQuestionScreen: Screen("questions/exam")
-    object AchievementScreen: Screen("achievements")
+    object BookmarksScreen: Screen("bookmarks")
     object SettingsScreen: Screen("settings")
     object StatsScreen: Screen("stats")
     object ExamScreen: Screen("exam")

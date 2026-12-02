@@ -2,6 +2,7 @@ package com.arsen.medviser
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -11,8 +12,8 @@ import com.arsen.data.network.NetworkModule
 import com.arsen.medviser.models.view.AuthViewClient
 import com.arsen.medviser.ui.screens.ChangePasswordScreen
 import com.arsen.medviser.ui.screens.AboutScreen
-import com.arsen.medviser.ui.screens.AchievementsScreen
 import com.arsen.medviser.ui.screens.AuthScreen
+import com.arsen.medviser.ui.screens.BookmarksScreen
 import com.arsen.medviser.ui.screens.CategoriesScreen
 import com.arsen.medviser.ui.screens.ExamResultsScreen
 import com.arsen.medviser.ui.screens.QuestionListScreen
@@ -22,6 +23,7 @@ import com.arsen.medviser.ui.screens.QuestionFlow
 import com.arsen.medviser.ui.screens.QuestionsScreen
 import com.arsen.medviser.ui.screens.ResourcesScreen
 import com.arsen.medviser.ui.screens.SettingsScreen
+import com.arsen.medviser.ui.screens.SpecialtyUiItem
 import com.arsen.medviser.ui.screens.StatsScreen
 import com.arsen.medviser.ui.screens.WrongAnswersScreen
 
@@ -40,8 +42,8 @@ fun Navigation(){
                 authViewClient = authViewClient
             )
         }
-        composable(route = Screen.AchievementScreen.route){
-            AchievementsScreen(
+        composable(route = Screen.BookmarksScreen.route) {
+            BookmarksScreen(
                 navController = navController,
                 authViewClient = authViewClient
             )
@@ -107,9 +109,21 @@ fun Navigation(){
             )
         }
         composable(route = Screen.CategoryScreen.route){
+            val specialtiesApi = remember {
+                NetworkModule.retrofit.create(com.arsen.medviser.data.SpecialtiesApi::class.java)
+            }
             CategoriesScreen(
                 navController = navController,
-                authViewClient = authViewClient
+                authViewClient = authViewClient,
+                loadSpecialties = {
+                    specialtiesApi.getSpecialties().map { dto ->
+                        SpecialtyUiItem(
+                            id = dto.id,
+                            name = dto.nameHy,
+                            slug = dto.slug
+                        )
+                    }
+                }
             )
         }
         composable(
