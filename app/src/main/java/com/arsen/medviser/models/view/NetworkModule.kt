@@ -22,7 +22,7 @@ class SimpleCookieJar : CookieJar {
 }
 
 object NetworkModule {
-    private const val BASE_URL = "http://10.0.2.2:8080/"
+    private const val BASE_URL = "https://medviser-server.onrender.com/"
 
     private val okHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
