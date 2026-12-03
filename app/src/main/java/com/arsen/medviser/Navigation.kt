@@ -8,7 +8,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.arsen.data.network.NetworkModule
+import com.arsen.medviser.data.SpecialtiesApi
+import com.arsen.medviser.models.view.NetworkModule
 import com.arsen.medviser.models.view.AuthViewClient
 import com.arsen.medviser.ui.screens.ChangePasswordScreen
 import com.arsen.medviser.ui.screens.AboutScreen
@@ -110,7 +111,7 @@ fun Navigation(){
         }
         composable(route = Screen.CategoryScreen.route){
             val specialtiesApi = remember {
-                NetworkModule.retrofit.create(com.arsen.medviser.data.SpecialtiesApi::class.java)
+                NetworkModule.retrofit.create(SpecialtiesApi::class.java)
             }
             CategoriesScreen(
                 navController = navController,
