@@ -31,7 +31,9 @@ import com.arsen.medviser.ui.screens.WrongAnswersScreen
 @Composable
 fun Navigation(){
     val navController = rememberNavController()
-    val authViewClient = AuthViewClient(NetworkModule.retrofit)
+    val authViewClient = remember {
+        AuthViewClient(NetworkModule.retrofit)
+    }
 
     LaunchedEffect(authViewClient) {
         authViewClient.refreshSession()
