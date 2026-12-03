@@ -171,26 +171,35 @@ class AuthViewClient(
     fun refreshSession() {
         scope.launch {
             isSubmitting = true
+
             try {
                 val res = api.getSession()
+
                 if (res.isSuccessful) {
-                    val bodyStr = res.body()?.string()
-                    val parsed = parseUserFromJson(bodyStr)
+                    val parsed = parseUserFromJson(
+                        res.body()?.string()
+                    )
+
+                    currentUser = parsed
+
                     if (parsed != null) {
-                        currentUser = parsed
-                    }
-                    if (cachedJwt == null) {
                         val tokenRes = api.getJwtToken()
-                        if (tokenRes.isSuccessful) {
-                            cachedJwt = tokenRes.body()?.token
+
+                        cachedJwt = if (tokenRes.isSuccessful) {
+                            tokenRes.body()?.token
+                        } else {
+                            null
                         }
+                    } else {
+                        cachedJwt = null
                     }
                 } else if (res.code() == 401) {
                     currentUser = null
                     cachedJwt = null
                 }
             } catch (_: Exception) {
-                // Անտեսում ենք կարճատև ցանցային խափանումը
+                // Ժամանակավոր ցանցային սխալի դեպքում
+                // չենք ջնջում session-ի local վիճակը։
             } finally {
                 isSubmitting = false
             }
