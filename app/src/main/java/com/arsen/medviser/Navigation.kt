@@ -29,15 +29,8 @@ import com.arsen.medviser.ui.screens.StatsScreen
 import com.arsen.medviser.ui.screens.WrongAnswersScreen
 
 @Composable
-fun Navigation(){
+fun Navigation(authViewClient: AuthViewClient){
     val navController = rememberNavController()
-    val authViewClient = remember {
-        AuthViewClient(NetworkModule.retrofit)
-    }
-
-    LaunchedEffect(authViewClient) {
-        authViewClient.refreshSession()
-    }
     NavHost(navController, startDestination = Screen.HomeScreen.route){
         composable(route = Screen.HomeScreen.route){
             HomeScreen(

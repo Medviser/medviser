@@ -4,8 +4,6 @@ import android.webkit.CookieManager
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 class PersistentCookieJar : CookieJar {
 
@@ -16,17 +14,19 @@ class PersistentCookieJar : CookieJar {
         url: HttpUrl,
         cookies: List<Cookie>
     ) {
-        val latch = CountDownLatch(cookies.size)
-
         cookies.forEach { cookie ->
-            manager.setCookie(url.toString(), cookie.toString()) {
-                latch.countDown()
-            }
+            manager.setCookie(
+                url.toString(),
+                cookie.toString()
+            )
         }
 
-        if (latch.await(5, TimeUnit.SECONDS)) {
-            manager.flush()
-        }
+        manager.flush()
+
+        android.util.Log.d(
+            "MedViserCookie",
+            "Saved: ${cookies.map { it.name }}"
+        )
     }
 
     @Synchronized
@@ -34,8 +34,13 @@ class PersistentCookieJar : CookieJar {
         val stored = manager.getCookie(url.toString())
             ?: return emptyList()
 
+        android.util.Log.d(
+            "MedViserCookie",
+            "Available: ${stored.split(";").map { it.substringBefore("=").trim() }}"
+        )
+
         return stored.split(";").mapNotNull { value ->
-            Cookie.parse(url, "${value.trim()}; Path=/")
+            Cookie.parse(url, value.trim())
         }
     }
 }

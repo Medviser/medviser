@@ -174,10 +174,18 @@ class AuthViewClient(
 
             try {
                 val res = api.getSession()
-
+                android.util.Log.d(
+                    "MedViserAuth",
+                    "Session status: ${res.code()}"
+                )
                 if (res.isSuccessful) {
                     val parsed = parseUserFromJson(
                         res.body()?.string()
+                    )
+
+                    android.util.Log.d(
+                        "MedViserAuth",
+                        "Session restored: ${parsed != null}"
                     )
 
                     currentUser = parsed
