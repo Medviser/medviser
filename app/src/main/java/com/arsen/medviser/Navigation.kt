@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.arsen.medviser.data.ResourcesApi
 import com.arsen.medviser.data.SpecialtiesApi
 import com.arsen.medviser.models.view.NetworkModule
 import com.arsen.medviser.models.view.AuthViewClient
@@ -22,6 +23,7 @@ import com.arsen.medviser.ui.screens.HomeScreen
 import com.arsen.medviser.ui.screens.ProfileScreen
 import com.arsen.medviser.ui.screens.QuestionFlow
 import com.arsen.medviser.ui.screens.QuestionsScreen
+import com.arsen.medviser.ui.screens.ResourceUiItem
 import com.arsen.medviser.ui.screens.ResourcesScreen
 import com.arsen.medviser.ui.screens.SettingsScreen
 import com.arsen.medviser.ui.screens.SpecialtyUiItem
@@ -84,7 +86,22 @@ fun Navigation(authViewClient: AuthViewClient){
             )
         }
         composable(route = Screen.ResourceScreen.route){
-            ResourcesScreen(navController = navController)
+            val resourcesApi = remember {
+                NetworkModule.retrofit.create(ResourcesApi::class.java)
+            }
+            ResourcesScreen(
+                navController = navController,
+                loadResources = {
+                    resourcesApi.getResources().map{dto->
+                        ResourceUiItem(
+                            id = dto.id,
+                            title = dto.title,
+                            description = dto.description ?: "",
+                            url = dto.url
+                        )
+                    }
+                }
+            )
         }
         composable(route = Screen.StatsScreen.route){
             StatsScreen(

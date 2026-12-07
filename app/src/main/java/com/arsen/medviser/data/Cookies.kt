@@ -22,22 +22,12 @@ class PersistentCookieJar : CookieJar {
         }
 
         manager.flush()
-
-        android.util.Log.d(
-            "MedViserCookie",
-            "Saved: ${cookies.map { it.name }}"
-        )
     }
 
     @Synchronized
     override fun loadForRequest(url: HttpUrl): List<Cookie> {
         val stored = manager.getCookie(url.toString())
             ?: return emptyList()
-
-        android.util.Log.d(
-            "MedViserCookie",
-            "Available: ${stored.split(";").map { it.substringBefore("=").trim() }}"
-        )
 
         return stored.split(";").mapNotNull { value ->
             Cookie.parse(url, value.trim())
