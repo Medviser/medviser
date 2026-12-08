@@ -18,7 +18,8 @@ import com.arsen.medviser.models.view.AuthViewClient
 data class SpecialtyUiItem (
     val id: String? = null,
     val name: String,
-    val slug: String
+    val slug: String,
+    val questions: Int = 0
 )
 
 @Composable
@@ -100,7 +101,7 @@ fun CategoriesScreen(
                         specialties.forEach { item ->
                             CategoryCard(
                                 title = item.name,
-                                description = "1-324 հարցեր",
+                                description = "${item.questions} հարցեր",
                                 onClick = {
                                     navController.navigate(Screen.CategoryScreen.withArgs(item.slug))
                                 }

@@ -80,6 +80,7 @@ fun StatsScreen(navController: NavController, authViewClient: AuthViewClient){
             QuestionStats(
                 correct = 155,
                 wrong = 20,
+                total = 200,
                 additionalText = "Գրեթե պատրաստ եք",
                 readiness = readinessIndex(
                     answeredQuestionCount = 170,

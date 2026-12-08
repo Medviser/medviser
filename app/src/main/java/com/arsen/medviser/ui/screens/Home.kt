@@ -58,7 +58,8 @@ fun HomeScreen(
         ) {
             QuestionStats(
                 correct = 150,
-                wrong = 20
+                wrong = 20,
+                total = 200,
             )
             DashboardCardSmall(
                 title = "Այսօրվա կրկնություն՝ 12 հարց",

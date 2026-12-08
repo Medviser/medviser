@@ -2,6 +2,7 @@ package com.arsen.medviser.data
 
 import com.squareup.moshi.Json
 import retrofit2.http.GET
+import retrofit2.http.Path
 
 data class SpecialtyDto(
     val id: String,
@@ -10,10 +11,15 @@ data class SpecialtyDto(
     @param:Json(name = "sort_order") val sortOrder: Int = 0,
     @param:Json(name = "is_published") val isPublished: Boolean = true,
     @param:Json(name = "sponsor_id") val sponsorId: String? = null,
-    @param:Json(name = "sponsor_until") val sponsorUntil: String? = null
+    @param:Json(name = "sponsor_until") val sponsorUntil: String? = null,
+    @param:Json(name = "question_count") val questionCount: Int = 0
 )
 
 interface SpecialtiesApi {
     @GET("specialties")
     suspend fun getSpecialties(): List<SpecialtyDto>
+    @GET("specialties/slug/{slug}")
+    suspend fun getSpecialtyBySlug(
+        @Path("slug") slug: String?
+    ): SpecialtyDto?
 }

@@ -1,20 +1,12 @@
 package com.arsen.medviser.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -24,24 +16,46 @@ import kotlin.math.floor
 
 @Composable
 fun QuestionStats(
-    total: Int = 324,
+    total: Int,
     correct: Int,
     wrong: Int,
     additionalText: String? = null,
     readiness: Float? = null,
-){
-    val value = readiness ?: if (total > 0) correct.toFloat() / total else 0f
+    onClick: (() -> Unit)? = null
+) {
+    val value = (
+        readiness ?: if (total > 0) {
+            correct.toFloat() / total
+        } else {
+            0f
+        }
+    ).coerceIn(0f, 1f)
+
     val percentage = floor(value * 100).toInt()
-    // TODO: Այնտեղ, որտեղ օգտագործվում է այս կոմպոնենտը պետք ա արժեք հաշվել։
+
+    val animatedProgress by animateFloatAsState(
+        targetValue = value,
+        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+        label = "QuestionStatsProgress"
+    )
+
+    val shape = RoundedCornerShape(16.dp)
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
-                // TODO: Նավիգացիա դեպի մասնագիտության բաժիններ (Ընտանեկան բժշկություն)
-            },
-        shape = RoundedCornerShape(16.dp),
+            .clip(shape)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(onClick = onClick)
+                } else {
+                    Modifier
+                }
+            ),
+        shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            containerColor = MaterialTheme.colorScheme
+                .surfaceVariant.copy(alpha = 0.5f)
         )
     ) {
         Column(
@@ -59,15 +73,14 @@ fun QuestionStats(
                 )
             }
 
-            // Progress Bar
             LinearProgressIndicator(
-                progress = { value },
+                progress = { animatedProgress },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp)
                     .clip(RoundedCornerShape(4.dp)),
                 color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.outlineVariant,
+                trackColor = MaterialTheme.colorScheme.outlineVariant
             )
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -81,18 +94,20 @@ fun QuestionStats(
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.error
                 )
+
                 Text(
                     text = "Ճիշտ: $correct/$total",
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            if(additionalText!=null){
+
+            if (!additionalText.isNullOrBlank()) {
                 Text(
                     text = additionalText,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }

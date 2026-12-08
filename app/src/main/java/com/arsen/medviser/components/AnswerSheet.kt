@@ -1,54 +1,72 @@
 package com.arsen.medviser.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
+import android.content.Intent
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arsen.medviser.R
+import com.arsen.medviser.data.QuestionDto
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AnswerSheet(
+    question: QuestionDto,
     isCorrect: Boolean,
     onDismissRequest: () -> Unit,
-    onClickContinue: () -> Unit
-){
-    val sheetState = rememberBottomSheetState(
-        initialValue = SheetValue.Hidden
-    )
+    onClickContinue: () -> Unit,
+    onReportError: ((String) -> Unit)? = null
+) {
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+
+    var showSourcesDialog by remember(question.id) {
+        mutableStateOf(false)
+    }
+
+    var sourceError by remember(question.id) {
+        mutableStateOf<String?>(null)
+    }
+
+    val correctOption = question.options.find {
+        it.id == question.correctOptionId
+    }
+
+    val containerColor = if (isCorrect) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.errorContainer
+    }
+
+    val contentColor = if (isCorrect) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onErrorContainer
+    }
+
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        containerColor = if (isCorrect) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer
+        containerColor = containerColor,
+        contentColor = contentColor
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -56,85 +74,140 @@ fun AnswerSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
-            ){
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        painter = painterResource(id = if (isCorrect) R.drawable.ic_check else R.drawable.ic_wrong),
-                        contentDescription = "Answer Icon",
+                        painter = painterResource(
+                            if (isCorrect) {
+                                R.drawable.ic_check
+                            } else {
+                                R.drawable.ic_wrong
+                            }
+                        ),
+                        contentDescription = null,
                         modifier = Modifier.size(20.dp),
-                        tint = if (isCorrect) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
+                        tint = contentColor
                     )
+
                     Text(
                         text = if (isCorrect) "Ճիշտ է" else "Սխալ է",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (isCorrect) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
+                        color = contentColor
                     )
                 }
+
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    TextButton(
+                    IconButton(
                         onClick = {
-                            // TODO: Կիսվել հարցը
-                        },
-                        shape = RoundedCornerShape(12.dp)
+                            val shareText = buildString {
+                                appendLine(question.stem)
+                                appendLine()
+
+                                question.options.forEachIndexed { index, option ->
+                                    appendLine("${index + 1}. ${option.text}")
+                                }
+
+                                appendLine()
+                                append("Medviser")
+                            }
+
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, shareText)
+                            }
+
+                            context.startActivity(
+                                Intent.createChooser(
+                                    intent,
+                                    "Կիսվել հարցով"
+                                )
+                            )
+                        }
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_share),
-                            contentDescription = "Կիսվել հարցը",
-                            tint = if (isCorrect) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
+                            contentDescription = "Կիսվել հարցով",
+                            tint = contentColor
                         )
                     }
-                    TextButton(
-                        onClick = {
-                            // TODO: Հաղորդել սխալի մասին
-                        },
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_flag),
-                            contentDescription = "Հաղորդել սխալի մասին",
-                            tint = if (isCorrect) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
-                        )
+                    if (onReportError != null) {
+                        IconButton(
+                            onClick = {
+                                onReportError(question.id)
+                            }
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_flag),
+                                contentDescription = "Հաղորդել սխալի մասին",
+                                tint = contentColor
+                            )
+                        }
                     }
-                    TextButton(
-                        onClick = {
-                            // TODO: Բացել աղբյուրը բրաուզերում
-                        },
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_text_snippet_filled),
-                            contentDescription = "Բացել աղբյուրը բրաուզերում",
-                            tint = if (isCorrect) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
-                        )
+                    if (question.sources.isNotEmpty()) {
+                        IconButton(
+                            onClick = {
+                                sourceError = null
+                                showSourcesDialog = true
+                            }
+                        ) {
+                            Icon(
+                                painter = painterResource(
+                                    R.drawable.ic_text_snippet_filled
+                                ),
+                                contentDescription = "Աղբյուրներ",
+                                tint = contentColor
+                            )
+                        }
                     }
                 }
             }
-            if (!isCorrect) {
+            if (!isCorrect && correctOption != null) {
                 Text(
-                    text = "Ճիշտ պատասխան՝ Առաջին մետատարզոֆալանգային հոդը",
+                    text = "Ճիշտ պատասխան՝ ${correctOption.text}",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onErrorContainer
+                    color = contentColor
                 )
             }
-            Text(
-                text = "Հոդատապի առաջին նոպան դեպքերի մեծ մասում ախտահարում է մեծ մատի հիմքի հոդը, այսինքն՝ առաջին մետատարզոֆալանգային հոդը (պոդագրա)։ Դրան նպաստում են այդ հոդի ավելի ցածր ջերմաստիճանը և մշտական մեխանիկական ծանրաբեռնվածությունը, որոնք նպաստում են միզաթթվային բյուրեղների նստեցմանը։ Դաստակի, անկյունային և քունք-ստործնոտային հոդերը առաջին նոպայի համար բնորոշ չեն։",
-                fontSize = 12.sp,
-                color = if (isCorrect) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
-            )
+            if (!question.explanation.isNullOrBlank()) {
+                Text(
+                    text = question.explanation,
+                    fontSize = 14.sp,
+                    color = contentColor
+                )
+            }
+            if (!question.note.isNullOrBlank()) {
+                HorizontalDivider(
+                    color = contentColor.copy(alpha = 0.2f)
+                )
+
+                Text(
+                    text = "Նշում",
+                    fontWeight = FontWeight.SemiBold,
+                    color = contentColor
+                )
+
+                Text(
+                    text = question.note,
+                    fontSize = 14.sp,
+                    color = contentColor
+                )
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Button(
                 onClick = {
-                    scope.launch { sheetState.hide() }.invokeOnCompletion {
+                    scope.launch {
+                        sheetState.hide()
+
                         if (!sheetState.isVisible) {
                             onClickContinue()
                         }
@@ -142,8 +215,8 @@ fun AnswerSheet(
                 },
                 modifier = Modifier.align(Alignment.End),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isCorrect) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
-                    contentColor = if (isCorrect) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
+                    containerColor = contentColor,
+                    contentColor = containerColor
                 )
             ) {
                 Text("Հասկանալի է")
@@ -151,5 +224,67 @@ fun AnswerSheet(
 
             Spacer(modifier = Modifier.height(24.dp))
         }
+    }
+    if (showSourcesDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showSourcesDialog = false
+            },
+            title = {
+                Text("Աղբյուրներ")
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    question.sources.forEach { source ->
+                        TextButton(
+                            onClick = {
+                                try {
+                                    require(
+                                        source.url.startsWith(
+                                            "https://",
+                                            ignoreCase = true
+                                        ) ||
+                                                source.url.startsWith(
+                                                    "http://",
+                                                    ignoreCase = true
+                                                )
+                                    )
+
+                                    uriHandler.openUri(source.url)
+                                    showSourcesDialog = false
+                                } catch (_: Exception) {
+                                    sourceError =
+                                        "Չհաջողվեց բացել աղբյուրը"
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(source.title)
+                        }
+                    }
+
+                    sourceError?.let {
+                        Text(
+                            text = it,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showSourcesDialog = false
+                    }
+                ) {
+                    Text("Փակել")
+                }
+            }
+        )
     }
 }
