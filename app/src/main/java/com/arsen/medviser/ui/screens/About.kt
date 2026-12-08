@@ -1,5 +1,9 @@
 package com.arsen.medviser.ui.screens
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,10 +19,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.navigation.NavController
 import com.arsen.medviser.BuildConfig
 import com.arsen.medviser.R
@@ -35,6 +41,10 @@ fun AboutScreen(
     val scrollState = rememberScrollState()
     val version = BuildConfig.VERSION_NAME
     val appId = BuildConfig.APPLICATION_ID
+
+    val context = LocalContext.current
+    val playStoreUrl = "https://play.google.com/store/apps/details?id=$appId"
+
     Scaffold(
         topBar = {
             ScreenHeader(title = "Հավելվածի մասին", navController = navController, authViewClient = authViewClient)
@@ -60,7 +70,7 @@ fun AboutScreen(
             ) {
                 Logomark()
                 Text(
-                    text = "Տարբերակ $version",
+                    text = "v$version",
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 18.sp
                 )
@@ -75,21 +85,61 @@ fun AboutScreen(
                 title = "Գնահատել հավելվածը",
                 icon = painterResource(R.drawable.ic_star),
                 onClick = {
-                    // TODO: Բացել Play Store
+                    try {
+                        context.startActivity(
+                            Intent(
+                                Intent.ACTION_VIEW,
+                                "market://details?id=$appId".toUri()
+                            )
+                        )
+                    } catch (_: ActivityNotFoundException) {
+                        context.startActivity(
+                            Intent(
+                                Intent.ACTION_VIEW,
+                                playStoreUrl.toUri()
+                            )
+                        )
+                    }
                 }
             )
             SettingsItem(
                 title = "Կապ մեզ հետ",
                 icon = painterResource(R.drawable.ic_feedback),
                 onClick = {
-                    // TODO: Ուղարկել նամակ հեղինակին
+                    val intent = Intent(Intent.ACTION_SENDTO).apply {
+                        data = Uri.parse("mailto:")
+                        putExtra(
+                            Intent.EXTRA_EMAIL,
+                            arrayOf("YOUR_SUPPORT_EMAIL")
+                        )
+                        putExtra(Intent.EXTRA_SUBJECT, "Medviser — Հետադարձ կապ")
+                    }
+
+                    try {
+                        context.startActivity(intent)
+                    } catch (_: ActivityNotFoundException) {
+                        Toast.makeText(
+                            context,
+                            "Էլ․ փոստի հավելված չի գտնվել",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
             )
             SettingsItem(
                 title = "Կիսվել հավելվածով",
                 icon = painterResource(R.drawable.ic_share),
                 onClick = {
-                    // TODO: Գործարկել Share Intent
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(
+                            Intent.EXTRA_TEXT,
+                            "Medviser — Բժշկական ուսուցման հավելված\n$playStoreUrl"
+                        )
+                    }
+                    context.startActivity(
+                        Intent.createChooser(intent, "Կիսվել Medviser-ով")
+                    )
                 }
             )
         }

@@ -28,6 +28,7 @@ import com.arsen.medviser.ui.screens.ResourcesScreen
 import com.arsen.medviser.ui.screens.SettingsScreen
 import com.arsen.medviser.ui.screens.SpecialtyUiItem
 import com.arsen.medviser.ui.screens.StatsScreen
+import com.arsen.medviser.ui.screens.SubscriptionScreen
 import com.arsen.medviser.ui.screens.WrongAnswersScreen
 
 @Composable
@@ -169,6 +170,12 @@ fun Navigation(authViewClient: AuthViewClient){
         }
         composable(route = Screen.AuthScreen.route){
             AuthScreen(
+                navController = navController,
+                authViewClient = authViewClient
+            )
+        }
+        composable(route = Screen.SubscriptionScreen.route) {
+            SubscriptionScreen(
                 navController = navController,
                 authViewClient = authViewClient
             )

@@ -17,6 +17,7 @@ sealed class Screen(val route: String) {
     object WrongAnswersScreen: Screen("wrong-answers")
     object PassChangeScreen: Screen("pass-change")
     object AuthScreen: Screen("auth")
+    object SubscriptionScreen: Screen("subscription")
 
     fun withArgs(vararg args: String): String {
         return buildString{

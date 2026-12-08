@@ -32,6 +32,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.arsen.medviser.models.view.AuthViewClient
 import com.arsen.medviser.models.view.ThemeViewModel
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 
 @Composable
 fun SettingsScreen(
@@ -42,7 +51,6 @@ fun SettingsScreen(
     authViewClient: AuthViewClient
 ) {
     val scrollState = rememberScrollState()
-    var notificationsEnabled by remember { mutableStateOf(true) }
 
     val userDarkPreference by themeViewModel.isDarkTheme.collectAsState()
     val isDarkTheme = userDarkPreference ?: isSystemInDarkTheme()
@@ -52,6 +60,25 @@ fun SettingsScreen(
             authViewClient.refreshSession()
         }
     }
+
+    val context = LocalContext.current
+    val packageName = context.packageName
+    val playStoreUrl = "https://play.google.com/store/apps/details?id=$packageName"
+
+    val preferences = remember(context) {
+        context.getSharedPreferences(
+            "medviser_settings",
+            Context.MODE_PRIVATE
+        )
+    }
+
+    var notificationsEnabled by remember {
+        mutableStateOf(
+            preferences.getBoolean("notifications_enabled", true)
+        )
+    }
+
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         bottomBar = {
@@ -81,16 +108,7 @@ fun SettingsScreen(
             SettingsItem(
                 title = "Բաժանորդագրություն",
                 icon = painterResource(R.drawable.ic_subscription),
-                onClick = {
-                    // TODO: Բացել բաժանորդագրության էջ
-                }
-            )
-            SettingsItem(
-                title = "Լեզու",
-                icon = painterResource(R.drawable.ic_language),
-                onClick = {
-                    // TODO: Բացել լեզվի պատուհան կամ էկրան
-                }
+                onClick = { navController.navigate(Screen.SubscriptionScreen.route) }
             )
             SettingsItem(
                 title = "Մութ ռեժիմ",
@@ -110,7 +128,13 @@ fun SettingsScreen(
                 trailingContent = {
                     Switch(
                         checked = notificationsEnabled,
-                        onCheckedChange = { notificationsEnabled = it }
+                        onCheckedChange = {
+                            notificationsEnabled = it
+
+                            preferences.edit()
+                                .putBoolean("notifications_enabled", it)
+                                .apply()
+                        }
                     )
                 }
             )
@@ -148,14 +172,45 @@ fun SettingsScreen(
                 title = "Գնահատել հավելվածը",
                 icon = painterResource(R.drawable.ic_star),
                 onClick = {
-                    // TODO: Բացել Play Store
+                    try {
+                        context.startActivity(
+                            Intent(
+                                Intent.ACTION_VIEW,
+                                "market://details?id=$packageName".toUri()
+                            )
+                        )
+                    } catch (_: ActivityNotFoundException) {
+                        context.startActivity(
+                            Intent(
+                                Intent.ACTION_VIEW,
+                                playStoreUrl.toUri()
+                            )
+                        )
+                    }
                 }
             )
             SettingsItem(
                 title = "Կապ մեզ հետ",
                 icon = painterResource(R.drawable.ic_feedback),
                 onClick = {
-                    // TODO: Ուղարկել նամակ հեղինակին
+                    val intent = Intent(Intent.ACTION_SENDTO).apply {
+                        data = Uri.parse("mailto:")
+                        putExtra(
+                            Intent.EXTRA_EMAIL,
+                            arrayOf("YOUR_SUPPORT_EMAIL")
+                        )
+                        putExtra(Intent.EXTRA_SUBJECT, "Medviser — Հետադարձ կապ")
+                    }
+
+                    try {
+                        context.startActivity(intent)
+                    } catch (_: ActivityNotFoundException) {
+                        Toast.makeText(
+                            context,
+                            "Էլ․ փոստի հավելված չի գտնվել",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
             )
             SettingsItem(
@@ -167,14 +222,21 @@ fun SettingsScreen(
                 title = "Կիսվել հավելվածով",
                 icon = painterResource(R.drawable.ic_share),
                 onClick = {
-                    // TODO: Գործարկել Share Intent
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(
+                            Intent.EXTRA_TEXT,
+                            "Medviser — Բժշկական ուսուցման հավելված\n$playStoreUrl"
+                        )
+                    }
+                    context.startActivity(
+                        Intent.createChooser(intent, "Կիսվել Medviser-ով")
+                    )
                 }
             )
             HorizontalDivider(thickness = 2.dp)
             FilledTonalButton(
-                onClick = {
-                    // TODO: Ջնջել հաշիվը
-                },
+                onClick = { showDeleteDialog = true },
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                     contentColor = MaterialTheme.colorScheme.onErrorContainer
@@ -185,5 +247,43 @@ fun SettingsScreen(
             }
             Spacer(modifier = Modifier.height(4.dp))
         }
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showDeleteDialog = false
+            },
+            title = {
+                Text("Ջնջե՞լ հաշիվը")
+            },
+            text = {
+                Text(
+                    "Հաշիվը և դրա հետ կապված տվյալները կջնջվեն։ Այս գործողությունը հնարավոր չէ հետարկել։"
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        // TODO: Կանչել հաշվի ջնջման Backend API-ն
+                    }
+                ) {
+                    Text(
+                        text = "Ջնջել",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                    }
+                ) {
+                    Text("Չեղարկել")
+                }
+            }
+        )
     }
 }
