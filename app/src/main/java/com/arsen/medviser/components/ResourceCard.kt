@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun ResourceCard(
     title: String,
-    description: String,
+    description: String? = null,
     buttonText: String = "Բացել",
     onButtonClick: () -> Unit
 ) {
@@ -36,11 +36,13 @@ fun ResourceCard(
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Text(
-                text = description,
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if(description!=null){
+                Text(
+                    text = description,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Button(
                 onClick = onButtonClick,
                 modifier = Modifier.align(Alignment.End),

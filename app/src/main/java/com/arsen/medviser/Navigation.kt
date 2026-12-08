@@ -96,7 +96,7 @@ fun Navigation(authViewClient: AuthViewClient){
                         ResourceUiItem(
                             id = dto.id,
                             title = dto.title,
-                            description = dto.description ?: "",
+                            description = dto.description,
                             url = dto.url
                         )
                     }

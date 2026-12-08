@@ -17,7 +17,7 @@ import kotlinx.coroutines.CancellationException
 data class ResourceUiItem(
     val id: String? = null,
     val title: String,
-    val description: String,
+    val description: String?,
     val url: String
 )
 
@@ -53,10 +53,8 @@ fun ResourcesScreen(
 
     val filteredResources = remember(resources, searchQuery) {
         val query = searchQuery.trim()
-
         resources.filter {
-            it.title.contains(query, ignoreCase = true) ||
-                    it.description.contains(query, ignoreCase = true)
+            it.title.contains(query, ignoreCase = true)
         }
     }
 
