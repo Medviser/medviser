@@ -1,5 +1,6 @@
 package com.arsen.medviser.models.view
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -79,7 +80,20 @@ class AuthViewClient(
                     }
                     loginSucceeded = true
                 } else {
-                    errorMessage = parseErrorMessage(res.code(), res.errorBody()?.string())
+                    val errorBody = res.errorBody()?.string()
+
+                    Log.e(
+                        "MedviserAuth",
+                        "Login failed: HTTP ${res.code()}"
+                    )
+
+                    errorMessage = parseErrorMessage(
+                        res.code(),
+                        errorBody
+                    )
+
+                    // Փորձնական հաշվի դեպքում ժամանակավորապես
+                    // ստուգել նաև errorBody-ն debugger-ով։
                 }
             } catch (e: Exception) {
                 errorMessage = e.message ?: "Ցանցային սխալ մուտքի ժամանակ"

@@ -27,7 +27,10 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        val authUrl = localProperties.getProperty("AUTH_URL") ?: ""
+        val authUrl = localProperties
+            .getProperty("AUTH_URL")
+            ?.takeIf { it.isNotBlank() }
+            ?: error("AUTH_URL is missing in local.properties")
         buildConfigField("String", "AUTH_URL", "\"$authUrl\"")
     }
     signingConfigs {
