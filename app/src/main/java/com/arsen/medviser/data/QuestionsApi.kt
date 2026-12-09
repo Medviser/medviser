@@ -1,33 +1,38 @@
 package com.arsen.medviser.data
 
+import androidx.annotation.Keep
+import com.squareup.moshi.Json
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Path
 import retrofit2.http.Query
 
+@Keep
 data class QuestionOptionDto(
-    val id: String,
-    val text: String
+    @param:Json(name = "id") val id: String,
+    @param:Json(name = "text") val text: String
 )
 
+@Keep
 data class QuestionSourceDto(
-    val title: String,
-    val url: String
+    @param:Json(name = "title") val title: String,
+    @param:Json(name = "url") val url: String
 )
 
+@Keep
 data class QuestionDto(
-    val id: String,
-    val specialtyId: String,
-    val sectionId: String,
-    val number: Int,
-    val stem: String,
-    val options: List<QuestionOptionDto>,
-    val sources: List<QuestionSourceDto> = emptyList(),
-    val correctOptionId: String? = null,
-    val explanation: String? = null,
-    val note: String? = null,
-    val shuffle: Boolean = true,
-    val version: Int
+    @param:Json(name = "id") val id: String,
+    @param:Json(name = "specialtyId") val specialtyId: String,
+    @param:Json(name = "sectionId") val sectionId: String,
+    @param:Json(name = "number") val number: Int,
+    @param:Json(name = "stem") val stem: String,
+    @param:Json(name = "options") val options: List<QuestionOptionDto>,
+    @param:Json(name = "sources") val sources: List<QuestionSourceDto> = emptyList(),
+    @param:Json(name = "correctOptionId") val correctOptionId: String? = null,
+    @param:Json(name = "explanation") val explanation: String? = null,
+    @param:Json(name = "note") val note: String? = null,
+    @param:Json(name = "shuffle") val shuffle: Boolean = true,
+    @param:Json(name = "version") val version: Int
 )
 
 interface QuestionsApi {

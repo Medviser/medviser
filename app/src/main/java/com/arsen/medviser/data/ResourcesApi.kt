@@ -1,14 +1,16 @@
 package com.arsen.medviser.data
 
+import androidx.annotation.Keep
 import com.squareup.moshi.Json
 import retrofit2.http.GET
 
+@Keep
 data class ResourcesDto(
-    val id: String,
-    val title: String,
-    val url: String,
-    val description: String?,
-    @param:Json(name = "is_published") val isPublished: Boolean = true,
+    @param:Json(name = "id") val id: String,
+    @param:Json(name = "title") val title: String,
+    @param:Json(name = "url") val url: String,
+    @param:Json(name = "description") val description: String?,
+    @param:Json(name = "is_published") val isPublished: Boolean = true
 )
 
 interface ResourcesApi {

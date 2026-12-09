@@ -1,19 +1,21 @@
 package com.arsen.medviser.data
 
+import androidx.annotation.Keep
 import com.squareup.moshi.Json
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Path
 import retrofit2.http.Query
 
+@Keep
 data class SectionDto(
-    val id: String,
+    @param:Json(name = "id") val id: String,
     @param:Json(name = "specialty_id") val specialtyId: String,
     @param:Json(name = "name_hy") val nameHy: String,
     @param:Json(name = "sort_order") val sortOrder: Int,
-    val questionCount: Int,
-    val correctCount: Int,
-    val wrongCount: Int
+    @param:Json(name = "questionCount") val questionCount: Int,
+    @param:Json(name = "correctCount") val correctCount: Int,
+    @param:Json(name = "wrongCount") val wrongCount: Int
 ) {
     val answeredCount: Int
         get() = correctCount + wrongCount
