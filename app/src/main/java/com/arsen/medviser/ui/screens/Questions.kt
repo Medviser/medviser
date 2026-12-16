@@ -27,9 +27,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import com.arsen.medviser.components.ErrorReportDialog
+import com.arsen.medviser.components.QuestionBookmarkButton
 import com.arsen.medviser.data.SendReportRequest
 import com.arsen.medviser.data.ErrorReportDto
 import com.arsen.medviser.data.ErrorReportType
+import com.arsen.medviser.models.view.BookmarksViewClient
 
 enum class QuestionFlow {
     PRACTICE,
@@ -48,7 +50,7 @@ fun QuestionsScreen(
     loadQuestions: (suspend () -> List<QuestionDto>)? = null,
     loadRandomQuestion: (suspend () -> QuestionDto)? = null,
     backRoute: String? = null,
-    onBookmark: ((String) -> Unit)? = null,
+    bookmarksViewClient: BookmarksViewClient? = null,
     submitAnswer: (suspend (
         String,
         SubmitAnswerRequest
@@ -380,6 +382,50 @@ fun QuestionsScreen(
         }
     }
 
+    val isBookmarked = currentQuestion?.id?.let {
+        bookmarksViewClient?.isBookmarked(it)
+    } ?: false
+
+    val isBookmarkPending = currentQuestion?.id?.let {
+        bookmarksViewClient?.isPending(it)
+    } ?: false
+
+    fun handleBookmark(questionId: String) {
+        val token = authViewClient.cachedJwt
+
+        if (token.isNullOrBlank()) {
+            scope.launch {
+                snackbarHostState.showSnackbar(
+                    "Մուտք գործեք՝ էջանիշներ ավելացնելու համար"
+                )
+            }
+            return
+        }
+
+        val client = bookmarksViewClient ?: return
+
+        if (
+            client.isPending(questionId) ||
+            client.isLoading
+        ) return
+
+        scope.launch {
+            val result = client.toggleBookmark(
+                token = token,
+                questionId = questionId
+            )
+
+            snackbarHostState.showSnackbar(
+                when (result) {
+                    true -> "Հարցն ավելացվեց էջանիշներում"
+                    false -> "Հարցը հեռացվեց էջանիշներից"
+                    null -> client.errorMessage
+                        ?: "Չհաջողվեց թարմացնել էջանիշը"
+                }
+            )
+        }
+    }
+
     Scaffold(
         snackbarHost = {
             SnackbarHost(
@@ -457,20 +503,14 @@ fun QuestionsScreen(
                             )
                         }
 
-                        if (!isExam && onBookmark != null) {
-                            SmallFloatingActionButton(
+                        if (!isExam && bookmarksViewClient != null) {
+                            QuestionBookmarkButton(
+                                isBookmarked = isBookmarked,
+                                enabled = !isBookmarkPending && !bookmarksViewClient.isLoading,
                                 onClick = {
-                                    onBookmark(currentQuestion.id)
+                                    handleBookmark(currentQuestion.id)
                                 }
-                            ) {
-                                Icon(
-                                    painter = painterResource(
-                                        R.drawable.ic_bookmark_add
-                                    ),
-                                    contentDescription =
-                                        "Նշել որպես կարևոր"
-                                )
-                            }
+                            )
                         }
 
                         SmallFloatingActionButton(

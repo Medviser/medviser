@@ -22,8 +22,8 @@ android {
         applicationId = "com.arsen.medviser"
         minSdk = 24
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.0-beta.3"
+        versionCode = 3
+        versionName = "1.0.0-beta.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

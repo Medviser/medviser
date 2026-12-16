@@ -48,6 +48,7 @@ import com.arsen.medviser.data.StatsUiData
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import com.arsen.medviser.data.ErrorReportsApi
+import com.arsen.medviser.models.view.BookmarksViewClient
 
 @Composable
 fun Navigation(authViewClient: AuthViewClient){
@@ -63,6 +64,15 @@ fun Navigation(authViewClient: AuthViewClient){
             ErrorReportsApi::class.java
         )
     }
+    val bookmarksViewClient = remember {
+        BookmarksViewClient(NetworkModule.retrofit)
+    }
+
+    LaunchedEffect(authViewClient.cachedJwt) {
+        bookmarksViewClient.refresh(
+            token = authViewClient.cachedJwt
+        )
+    }
     NavHost(navController, startDestination = Screen.HomeScreen.route){
         composable(route = Screen.HomeScreen.route){
             HomeScreen(
@@ -73,7 +83,25 @@ fun Navigation(authViewClient: AuthViewClient){
         composable(route = Screen.BookmarksScreen.route) {
             BookmarksScreen(
                 navController = navController,
-                authViewClient = authViewClient
+                authViewClient = authViewClient,
+                bookmarksViewClient = bookmarksViewClient,
+
+                loadQuestion = { questionId ->
+                    val token = requireNotNull(
+                        authViewClient.cachedJwt
+                    )
+
+                    questionsApi.getQuestionById(
+                        id = questionId,
+                        authorization = "Bearer $token"
+                    )
+                },
+
+                onOpenQuestion = { questionId ->
+                    navController.navigate(
+                        Screen.ReviewQuestionScreen.withArgs(Uri.encode(questionId))
+                    )
+                }
             )
         }
         composable(
@@ -124,7 +152,8 @@ fun Navigation(authViewClient: AuthViewClient){
                             ?.takeIf { it.isNotBlank() }
                             ?.let { "Bearer $it" }
                     )
-                }
+                },
+                bookmarksViewClient = bookmarksViewClient,
             )
         }
         composable(route = Screen.HardestScreen.route){
@@ -132,6 +161,14 @@ fun Navigation(authViewClient: AuthViewClient){
                 navController = navController,
                 flow = QuestionFlow.HARD_QUESTION,
                 authViewClient = authViewClient,
+                submitAnswer = { token, request ->
+                    answersApi.submitAnswer(
+                        authorization = "Bearer $token",
+                        request = request.copy(
+                            mode = "review"
+                        )
+                    )
+                },
                 sendReport = { request, token ->
                     errorReportsApi.sendReport(
                         request = request,
@@ -139,7 +176,8 @@ fun Navigation(authViewClient: AuthViewClient){
                             ?.takeIf { it.isNotBlank() }
                             ?.let { "Bearer $it" }
                     )
-                }
+                },
+                bookmarksViewClient = bookmarksViewClient
             )
         }
         composable(route = Screen.RandomQuestionScreen.route) {
@@ -167,14 +205,31 @@ fun Navigation(authViewClient: AuthViewClient){
                             ?.takeIf { it.isNotBlank() }
                             ?.let { "Bearer $it" }
                     )
-                }
+                },
+                bookmarksViewClient = bookmarksViewClient
             )
         }
         composable(route = Screen.ExamQuestionScreen.route){
             QuestionsScreen(
                 navController = navController,
                 flow = QuestionFlow.EXAM,
-                authViewClient = authViewClient
+                authViewClient = authViewClient,
+                submitAnswer = { token, request ->
+                    answersApi.submitAnswer(
+                        authorization = "Bearer $token",
+                        request = request.copy(
+                            mode = "review"
+                        )
+                    )
+                },
+                sendReport = { request, token ->
+                    errorReportsApi.sendReport(
+                        request = request,
+                        authorization = token
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { "Bearer $it" }
+                    )
+                }
             )
         }
         composable(route = Screen.ExamScreen.route){
@@ -424,9 +479,7 @@ fun Navigation(authViewClient: AuthViewClient){
                 navController = navController,
                 authViewClient = authViewClient,
                 flow = QuestionFlow.PRACTICE,
-
                 backRoute = Screen.WrongAnswersScreen.route,
-
                 loadQuestions = {
                     listOf(
                         questionsApi.getQuestionById(
@@ -437,7 +490,6 @@ fun Navigation(authViewClient: AuthViewClient){
                         )
                     )
                 },
-
                 submitAnswer = { token, request ->
                     answersApi.submitAnswer(
                         authorization = "Bearer $token",
@@ -445,7 +497,16 @@ fun Navigation(authViewClient: AuthViewClient){
                             mode = "review"
                         )
                     )
-                }
+                },
+                sendReport = { request, token ->
+                    errorReportsApi.sendReport(
+                        request = request,
+                        authorization = token
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { "Bearer $it" }
+                    )
+                },
+                bookmarksViewClient = bookmarksViewClient
             )
         }
     }
