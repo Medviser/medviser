@@ -1,197 +1,361 @@
 package com.arsen.medviser.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.arsen.medviser.R
+import com.arsen.medviser.Screen
 import com.arsen.medviser.components.BottomNavbar
+import com.arsen.medviser.components.ExamSetupDialog
 import com.arsen.medviser.components.ScreenHeader
+import com.arsen.medviser.data.ExamResultDto
 import com.arsen.medviser.models.view.AuthViewClient
+import kotlinx.coroutines.CancellationException
 
 @Composable
 fun ExamResultsScreen(
     navController: NavController,
-    authViewClient: AuthViewClient
-){
-    val scrollState = rememberScrollState()
+    authViewClient: AuthViewClient,
+    loadResults: suspend () -> List<ExamResultDto>,
+    loadSpecialties: suspend () -> List<SpecialtyUiItem>,
+    onStartExam: (String, Int) -> Unit,
+    onOpenExam: (String) -> Unit
+) {
+    val token = authViewClient.cachedJwt
 
-    // Օրինակելի տվյալներ (հետագայում կստացվեն ViewModel-ից)
-    val isPassed = true
-    val scorePercentage = 85
-    val correctCount = 42
-    val totalCount = 50
+    val isAuthenticated = !token.isNullOrBlank()
+
+    var results by remember(token) {
+        mutableStateOf<List<ExamResultDto>>(emptyList())
+    }
+
+    var specialties by remember(token) {
+        mutableStateOf<List<SpecialtyUiItem>>(emptyList())
+    }
+
+    var isLoading by remember(token) {
+        mutableStateOf(isAuthenticated)
+    }
+
+    var errorMessage by remember(token) {
+        mutableStateOf<String?>(null)
+    }
+
+    var reloadKey by remember {
+        mutableIntStateOf(0)
+    }
+
+    var showSpecialtiesDialog by remember(token) {
+        mutableStateOf(false)
+    }
+
+    val currentResultsLoader by rememberUpdatedState(
+        loadResults
+    )
+
+    val currentSpecialtiesLoader by rememberUpdatedState(
+        loadSpecialties
+    )
+
+    LaunchedEffect(token, reloadKey) {
+
+        if (!isAuthenticated) {
+            return@LaunchedEffect
+        }
+
+        isLoading = true
+        errorMessage = null
+
+        try {
+            results = currentResultsLoader()
+            specialties = currentSpecialtiesLoader()
+
+        } catch (e: CancellationException) {
+            throw e
+
+        } catch (e: Exception) {
+            errorMessage = e.message
+                ?: "Չհաջողվեց բեռնել քննությունները"
+
+        } finally {
+            isLoading = false
+        }
+    }
 
     Scaffold(
+        topBar = {
+            ScreenHeader(
+                title = "Քննություններ",
+                navController = navController,
+                authViewClient = authViewClient
+            )
+        },
+
         bottomBar = {
             BottomNavbar(
                 navController = navController,
-                selectedItemIndex = 3,
+                selectedItemIndex = 3
             )
-        },
-        topBar = {
-            ScreenHeader(title = "Քննության արդյունքներ", navController = navController, authViewClient = authViewClient)
         }
     ) { innerPadding ->
-        Column(
+
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(scrollState)
-                .padding(
-                    top = innerPadding.calculateTopPadding(),
-                    bottom = innerPadding.calculateBottomPadding(),
-                    start = 12.dp,
-                    end = 12.dp
-                )
-                .consumeWindowInsets(innerPadding),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(innerPadding)
+                .padding(horizontal = 12.dp)
+                .consumeWindowInsets(innerPadding)
         ) {
-            Spacer(modifier = Modifier.height(4.dp))
+            when {
 
-            // 1. Արդյունքի գլխավոր քարտ (Status Card)
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isPassed)
-                        MaterialGroupColorCheck(MaterialTheme.colorScheme.primaryContainer)
-                    else
-                        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
-                )
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = if (isPassed) "Հանձնված է" else "Չի հանձնվել",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        color = if (isPassed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                    )
+                !isAuthenticated -> {
+                    Column(
+                        modifier = Modifier.align(
+                            Alignment.Center
+                        ),
 
-                    Text(
-                        text = "$scorePercentage%",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 36.sp,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                        horizontalAlignment =
+                            Alignment.CenterHorizontally,
 
-                    LinearProgressIndicator(
-                        progress = { scorePercentage / 100f },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp)),
-                        color = if (isPassed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                        trackColor = MaterialTheme.colorScheme.outlineVariant,
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        verticalArrangement =
+                            Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = "Ճիշտ պատասխաններ: $correctCount / $totalCount",
-                            fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            "Մուտք գործեք՝ քննություններին մասնակցելու համար"
                         )
-                        Text(
-                            text = "Շեմ: 70%",
-                            fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+
+                        Button(
+                            onClick = {
+                                navController.navigate(
+                                    Screen.AuthScreen.route
+                                )
+                            }
+                        ) {
+                            Text("Մուտք գործել")
+                        }
                     }
                 }
-            }
 
-            // 2. Հարցերի մանրամասն ցանկ (Review List)
-            Text(
-                text = "Հարցերի պատասխաններ",
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                modifier = Modifier.padding(top = 4.dp, start = 4.dp)
-            )
+                isLoading -> {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(
+                            Alignment.Center
+                        )
+                    )
+                }
 
-            // Օրինակելի հարցերի կրկնվող իրեր (Items)
-            repeat(5) { index ->
-                val isCorrect = index != 2 // Օրինակի համար 3-րդը սխալ ենք դնում
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                    ),
-                    onClick = {
-                        // TODO: Բացել հարցի մանրամասները և հիմնավորումը
-                    }
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                errorMessage != null -> {
+                    Column(
+                        modifier = Modifier.align(
+                            Alignment.Center
+                        ),
+
+                        horizontalAlignment =
+                            Alignment.CenterHorizontally,
+
+                        verticalArrangement =
+                            Arrangement.spacedBy(12.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = errorMessage.orEmpty(),
+                            color =
+                                MaterialTheme.colorScheme.error
+                        )
+
+                        Button(
+                            onClick = { reloadKey++ }
+                        ) {
+                            Text("Կրկին փորձել")
+                        }
+                    }
+                }
+
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+
+                        contentPadding =
+                            PaddingValues(vertical = 8.dp),
+
+                        verticalArrangement =
+                            Arrangement.spacedBy(12.dp)
+                    ) {
+
+                        item {
+                            Button(
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = specialties.isNotEmpty(),
+
+                                onClick = {
+                                    showSpecialtiesDialog = true
+                                }
+                            ) {
+                                Text("Սկսել նոր քննություն")
+                            }
+                        }
+
+                        item {
                             Text(
-                                text = "Հարց #${index + 1}",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = "Անցումային կլինիկական իրավիճակի նկարագրություն...",
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1
+                                text = "Քննությունների արդյունքներ",
+
+                                style =
+                                    MaterialTheme.typography.titleLarge
                             )
                         }
 
-                        Icon(
-                            painter = painterResource(
-                                if (isCorrect) R.drawable.ic_check else R.drawable.ic_wrong // Ենթադրելով ունեք նման իկոնաներ
-                            ),
-                            contentDescription = null,
-                            tint = if (isCorrect) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(20.dp)
-                        )
+                        if (results.isEmpty()) {
+                            item {
+                                Text(
+                                    text =
+                                        "Ավարտված քննություններ դեռ չկան",
+
+                                    color =
+                                        MaterialTheme.colorScheme
+                                            .onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        items(
+                            items = results,
+                            key = { it.id }
+                        ) { result ->
+
+                            val specialtyName = specialties
+                                .find {
+                                    it.id == result.specialtyId
+                                }
+                                ?.name
+                                ?: "Քննություն"
+
+                            ExamHistoryCard(
+                                result = result,
+                                specialtyName = specialtyName,
+
+                                onClick = {
+                                    onOpenExam(result.id)
+                                }
+                            )
+                        }
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(80.dp))
         }
+    }
+
+    if (showSpecialtiesDialog && isAuthenticated) {
+        ExamSetupDialog(
+            specialties = specialties,
+            isLoading = isLoading,
+            errorMessage = errorMessage,
+
+            onRetry = {
+                reloadKey++
+            },
+
+            onDismiss = {
+                showSpecialtiesDialog = false
+            },
+
+            onStartExam = { specialtyId, questionCount ->
+                showSpecialtiesDialog = false
+
+                onStartExam(
+                    specialtyId,
+                    questionCount
+                )
+            }
+        )
     }
 }
 
 @Composable
-private fun MaterialGroupColorCheck(color: androidx.compose.ui.graphics.Color) = color
+private fun ExamHistoryCard(
+    result: ExamResultDto,
+    specialtyName: String,
+    onClick: () -> Unit
+) {
+    val statusColor = if (result.passed) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.error
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        onClick = onClick
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement =
+                Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = specialtyName,
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+
+                horizontalArrangement =
+                    Arrangement.SpaceBetween,
+
+                verticalAlignment =
+                    Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = if (result.passed) {
+                            "Հանձնված է"
+                        } else {
+                            "Չի հանձնվել"
+                        },
+                        color = statusColor
+                    )
+
+                    Text(
+                        text =
+                            "${result.correctCount} / ${result.totalQuestions} ճիշտ",
+
+                        fontSize = 13.sp
+                    )
+                }
+
+                Text(
+                    text = "${result.score.toInt()}%",
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = statusColor
+                )
+            }
+
+            LinearProgressIndicator(
+                progress = {
+                    (result.score / 100f)
+                        .coerceIn(0f, 1f)
+                },
+                modifier = Modifier.fillMaxWidth(),
+                color = statusColor
+            )
+
+            Text(
+                text = result.finishedAt,
+                fontSize = 12.sp,
+
+                color =
+                    MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
