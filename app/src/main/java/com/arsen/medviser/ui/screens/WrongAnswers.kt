@@ -1,105 +1,174 @@
 package com.arsen.medviser.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
-import com.arsen.medviser.R
-import com.arsen.medviser.Screen
+import com.arsen.medviser.components.BottomNavbar
+import com.arsen.medviser.components.CategoryCard
 import com.arsen.medviser.components.ScreenHeader
+import com.arsen.medviser.data.AnswerDto
+import com.arsen.medviser.data.QuestionDto
 import com.arsen.medviser.models.view.AuthViewClient
+import kotlinx.coroutines.CancellationException
+
+data class WrongAnswerUiItem(
+    val answer: AnswerDto,
+    val question: QuestionDto
+)
 
 @Composable
 fun WrongAnswersScreen(
     navController: NavController,
-    authViewClient: AuthViewClient
-){
-    val scrollState = rememberScrollState()
+    authViewClient: AuthViewClient,
+    loadWrongAnswers: suspend () -> List<WrongAnswerUiItem>,
+    onOpenQuestion: (String) -> Unit
+) {
+    val token = authViewClient.cachedJwt
+    val isAuthenticated = !token.isNullOrBlank()
+
+    var wrongAnswers by remember(token) {
+        mutableStateOf<List<WrongAnswerUiItem>>(emptyList())
+    }
+
+    var isLoading by remember(token) {
+        mutableStateOf(isAuthenticated)
+    }
+
+    var errorMessage by remember(token) {
+        mutableStateOf<String?>(null)
+    }
+
+    var reloadKey by remember {
+        mutableIntStateOf(0)
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val currentLoader by rememberUpdatedState(loadWrongAnswers)
+
+    LaunchedEffect(lifecycleOwner, token, reloadKey) {
+        if (!isAuthenticated) return@LaunchedEffect
+
+        lifecycleOwner.lifecycle.repeatOnLifecycle(
+            Lifecycle.State.RESUMED
+        ) {
+            isLoading = true
+            errorMessage = null
+
+            try {
+                wrongAnswers = currentLoader()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errorMessage = e.message
+                    ?: "Չհաջողվեց բեռնել սխալ պատասխանները"
+            } finally {
+                isLoading = false
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
             ScreenHeader(
                 title = "Սխալ պատասխաններ",
                 navController = navController,
-                backRoute = Screen.StatsScreen.route,
                 authViewClient = authViewClient
+            )
+        },
+        bottomBar = {
+            BottomNavbar(
+                navController = navController,
+                selectedItemIndex = 1
             )
         }
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(scrollState)
-                .padding(
-                    top = innerPadding.calculateTopPadding(),
-                    bottom = innerPadding.calculateBottomPadding(),
-                    start = 12.dp,
-                    end = 12.dp
-                )
-                .consumeWindowInsets(innerPadding),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(innerPadding)
+                .padding(horizontal = 12.dp)
+                .consumeWindowInsets(innerPadding)
         ) {
-            repeat(5) { index ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                    ),
-                    onClick = {
-                        // TODO: Բացել հարցի մանրամասները և հիմնավորումը
-                    }
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+            when {
+                !isAuthenticated -> {
+                    Text(
+                        text = "Մուտք գործեք՝ սխալ պատասխանները տեսնելու համար",
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+
+                isLoading -> {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+
+                errorMessage != null -> {
+                    Column(
+                        modifier = Modifier.align(Alignment.Center),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = errorMessage.orEmpty(),
+                            color = MaterialTheme.colorScheme.error
+                        )
+
+                        FilledTonalButton(
+                            onClick = { reloadKey++ }
+                        ) {
+                            Text("Կրկին փորձել")
+                        }
+                    }
+                }
+
+                wrongAnswers.isEmpty() -> {
+                    Text(
+                        text = "Սխալ պատասխաններ չկան",
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(vertical = 8.dp)
+                    ) {
+                        item {
                             Text(
-                                text = "Հարց #${index + 1}",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = "Անցումային կլինիկական իրավիճակի նկարագրություն...",
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1
+                                text = "Սխալ պատասխանված հարցեր՝ ${wrongAnswers.size}",
+                                style = MaterialTheme.typography.titleMedium
                             )
                         }
-                        Icon(
-                            painter = painterResource(R.drawable.ic_wrong),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(20.dp)
-                        )
+
+                        items(
+                            items = wrongAnswers,
+                            key = { it.question.id }
+                        ) { item ->
+                            val selectedOption = item.question.options.find {
+                                it.id == item.answer.selectedOptionId
+                            }
+
+                            CategoryCard(
+                                title = item.question.stem,
+                                description = "Ձեր պատասխանը՝ ${
+                                    selectedOption?.text ?: "Անհայտ"
+                                }",
+                                onClick = {
+                                    onOpenQuestion(item.question.id)
+                                }
+                            )
+                        }
                     }
                 }
             }

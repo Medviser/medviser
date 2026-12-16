@@ -20,8 +20,16 @@ import com.arsen.medviser.components.AnswerSheet
 import com.arsen.medviser.components.AnswerStatus
 import com.arsen.medviser.components.ScreenHeader
 import com.arsen.medviser.data.QuestionDto
+import com.arsen.medviser.data.SubmitAnswerRequest
+import com.arsen.medviser.data.SubmitAnswerResponse
 import com.arsen.medviser.models.view.AuthViewClient
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import com.arsen.medviser.components.ErrorReportDialog
+import com.arsen.medviser.data.SendReportRequest
+import com.arsen.medviser.data.ErrorReportDto
+import com.arsen.medviser.data.ErrorReportType
 
 enum class QuestionFlow {
     PRACTICE,
@@ -40,7 +48,15 @@ fun QuestionsScreen(
     loadQuestions: (suspend () -> List<QuestionDto>)? = null,
     loadRandomQuestion: (suspend () -> QuestionDto)? = null,
     backRoute: String? = null,
-    onBookmark: ((String) -> Unit)? = null
+    onBookmark: ((String) -> Unit)? = null,
+    submitAnswer: (suspend (
+        String,
+        SubmitAnswerRequest
+    ) -> SubmitAnswerResponse)? = null,
+    sendReport: (suspend (
+        SendReportRequest,
+        String?
+    ) -> ErrorReportDto)? = null
 ) {
     var questions by remember(flow, specialtyId, sectionId) {
         mutableStateOf<List<QuestionDto>>(emptyList())
@@ -74,6 +90,32 @@ fun QuestionsScreen(
         mutableStateMapOf<String, String>()
     }
 
+    val scope = rememberCoroutineScope()
+
+    var isSubmittingAnswer by remember {
+        mutableStateOf(false)
+    }
+
+    var submitError by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    var reportQuestionId by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    var isSubmittingReport by remember {
+        mutableStateOf(false)
+    }
+
+    var reportError by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    val snackbarHostState = remember {
+        SnackbarHostState()
+    }
+
     val isRandom = flow == QuestionFlow.RANDOM_QUESTION
     val isExam = flow == QuestionFlow.EXAM
 
@@ -82,6 +124,110 @@ fun QuestionsScreen(
         QuestionFlow.EXAM -> "Քննության ռեժիմ"
         QuestionFlow.HARD_QUESTION -> "Ամենաբարդ հարցերը"
         QuestionFlow.RANDOM_QUESTION -> "Պատահական հարցեր"
+    }
+
+    fun handleAnswer(question: QuestionDto, optionId: String) {
+        if (isSubmittingAnswer) return
+
+        // Քննության ռեժիմում առայժմ պահպանում ենք տեղային։
+        if (isExam) {
+            selectedAnswers[question.id] = optionId
+            return
+        }
+
+        // Կրկնակի պատասխանի կանխում։
+        if (selectedAnswers.containsKey(question.id)) return
+
+        submitError = null
+
+        val token = authViewClient.cachedJwt
+            ?.takeIf { it.isNotBlank() }
+
+        val isGuest = authViewClient.currentUser == null &&
+                token == null
+
+        // Հյուրի ռեժիմ
+        if (isGuest) {
+            val correctOptionId = question.correctOptionId
+
+            if (correctOptionId == null) {
+                submitError = "Ճիշտ պատասխանը հասանելի չէ"
+                return
+            }
+
+            selectedAnswers[question.id] = optionId
+            isAnswerCorrect = optionId == correctOptionId
+            showBottomSheet = true
+
+            return
+        }
+
+        // Գրանցված օգտատիրոջ ռեժիմ
+        if (token == null) {
+            submitError = "Նույնականացման տվյալները հասանելի չեն"
+            return
+        }
+
+        val sender = submitAnswer
+
+        if (sender == null) {
+            submitError = "Պատասխանների պահպանման API-ն միացված չէ"
+            return
+        }
+
+        isSubmittingAnswer = true
+
+        scope.launch {
+            try {
+                val response = sender(
+                    token,
+                    SubmitAnswerRequest(
+                        questionId = question.id,
+                        questionVersion = question.version,
+                        selectedOptionId = optionId,
+                        mode = when (flow) {
+                            QuestionFlow.PRACTICE -> "practice"
+                            QuestionFlow.RANDOM_QUESTION -> "practice"
+                            QuestionFlow.HARD_QUESTION -> "review"
+                            QuestionFlow.EXAM -> "exam"
+                        }
+                    )
+                )
+
+                // Օգտագործում ենք Backend-ի վերադարձած
+                // ճիշտ պատասխանը և բացատրությունը։
+                questions = questions.map { item ->
+                    if (item.id == question.id) {
+                        item.copy(
+                            correctOptionId = response.correctOptionId,
+                            explanation = response.explanation
+                        )
+                    } else {
+                        item
+                    }
+                }
+
+                selectedAnswers[question.id] = optionId
+
+                isAnswerCorrect = response.isCorrect
+                showBottomSheet = true
+
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: HttpException) {
+                submitError = when (e.code()) {
+                    400 -> "Հարցը կամ պատասխանի տարբերակը վավեր չէ"
+                    401 -> "Խնդրում ենք կրկին մուտք գործել"
+                    403 -> "Հարցին հասանելիություն չունեք"
+                    else -> "Չհաջողվեց պահպանել պատասխանը (${e.code()})"
+                }
+            } catch (e: Exception) {
+                submitError = e.message
+                    ?: "Չհաջողվեց պահպանել պատասխանը"
+            } finally {
+                isSubmittingAnswer = false
+            }
+        }
     }
 
     // Հարցերի բեռնում
@@ -160,7 +306,10 @@ fun QuestionsScreen(
     )
 
     fun nextQuestion() {
+        if (isSubmittingAnswer) return
+
         showBottomSheet = false
+        submitError = null
 
         if (isRandom) {
             reloadKey++
@@ -169,7 +318,75 @@ fun QuestionsScreen(
         }
     }
 
+    fun handleSendReport(
+        questionId: String,
+        type: ErrorReportType,
+        text: String
+    ) {
+        if (isSubmittingReport) return
+
+        val sender = sendReport
+
+        if (sender == null) {
+            reportError = "Զեկույցների API-ն միացված չէ"
+            return
+        }
+
+        isSubmittingReport = true
+        reportError = null
+
+        val token = authViewClient.cachedJwt
+            ?.takeIf { it.isNotBlank() }
+
+        scope.launch {
+            try {
+                sender(
+                    SendReportRequest(
+                        questionId = questionId,
+                        type = type.value,
+                        text = text.trim()
+                    ),
+                    token
+                )
+
+                reportQuestionId = null
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: HttpException) {
+                reportError = when (e.code()) {
+                    400 -> "Խնդրում ենք ստուգել լրացված տվյալները"
+                    401 -> "Խնդրում ենք կրկին մուտք գործել"
+                    403 -> "Զեկույց ուղարկելու թույլտվություն չկա"
+                    404 -> "Հարցը չի գտնվել"
+                    429 -> "Խնդրում ենք ավելի ուշ կրկին փորձել"
+                    else -> "Չհաջողվեց ուղարկել զեկույցը (${e.code()})"
+                }
+
+            } catch (e: Exception) {
+                reportError = e.message
+                    ?: "Չհաջողվեց ուղարկել զեկույցը"
+
+            } finally {
+                isSubmittingReport = false
+            }
+
+            if (reportQuestionId == null) {
+                snackbarHostState.showSnackbar(
+                    "Շնորհակալություն։ Զեկույցն ուղարկված է։"
+                )
+            }
+        }
+    }
+
     Scaffold(
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState
+            )
+        },
+
         topBar = {
             ScreenHeader(
                 title = name,
@@ -194,6 +411,7 @@ fun QuestionsScreen(
         floatingActionButton = {
             if (
                 !isLoading &&
+                !isSubmittingAnswer &&
                 errorMessage == null &&
                 currentQuestion != null
             ) {
@@ -413,24 +631,33 @@ fun QuestionsScreen(
                                 text = option.text,
                                 isSelected = selectedOption == option.id,
                                 status = cardStatus,
-                                enabled = isExam || selectedOption == null,
+                                enabled = !isSubmittingAnswer && (isExam || selectedOption == null),
                                 isExam = isExam,
                                 onClick = {
-                                    if (isExam || selectedOption == null) {
-                                        selectedAnswers[currentQuestion.id] =
-                                            option.id
-
-                                        if (
-                                            !isExam &&
-                                            currentQuestion.correctOptionId != null
-                                        ) {
-                                            isAnswerCorrect =
-                                                option.id == currentQuestion.correctOptionId
-
-                                            showBottomSheet = true
-                                        }
-                                    }
+                                    handleAnswer(
+                                        question = currentQuestion,
+                                        optionId = option.id
+                                    )
                                 }
+                            )
+                        }
+
+                        if (isSubmittingAnswer) {
+                            LinearProgressIndicator(
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Text(
+                                text = "Պատասխանը պահպանվում է…",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+
+                        submitError?.let { message ->
+                            Text(
+                                text = message,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall
                             )
                         }
 
@@ -473,11 +700,34 @@ fun QuestionsScreen(
                     onClickContinue = {
                         nextQuestion()
                     },
-                    onReportError = { questionId ->
-                        // TODO: Բացել սխալի հաղորդման պատուհանը
+                    onReportError = {
+                        reportError = null
+                        reportQuestionId = currentQuestion.id
+                        showBottomSheet = false
                     }
                 )
             }
+        }
+    }
+    reportQuestionId?.let { questionId ->
+        key(questionId) {
+            ErrorReportDialog(
+                isSubmitting = isSubmittingReport,
+                errorMessage = reportError,
+
+                onDismiss = {
+                    reportQuestionId = null
+                    reportError = null
+                },
+
+                onSubmit = { type, text ->
+                    handleSendReport(
+                        questionId = questionId,
+                        type = type,
+                        text = text
+                    )
+                }
+            )
         }
     }
 }

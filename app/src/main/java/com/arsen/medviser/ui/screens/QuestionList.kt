@@ -17,6 +17,9 @@ import com.arsen.medviser.components.ScreenHeader
 import com.arsen.medviser.data.SectionDto
 import com.arsen.medviser.models.view.AuthViewClient
 import kotlinx.coroutines.CancellationException
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 
 @Composable
 fun QuestionListScreen(
@@ -39,19 +42,31 @@ fun QuestionListScreen(
         mutableStateOf<String?>(null)
     }
 
-    LaunchedEffect(specialtyId) {
-        isLoading = true
-        errorMessage = null
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val currentLoadSections by rememberUpdatedState(loadSections)
 
-        try {
-            sections = loadSections()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            errorMessage = e.message
-                ?: "Չհաջողվեց բեռնել բաժինները"
-        } finally {
-            isLoading = false
+    LaunchedEffect(
+        lifecycleOwner,
+        specialtyId,
+        authViewClient.currentUser?.id,
+        authViewClient.cachedJwt
+    ) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(
+            Lifecycle.State.RESUMED
+        ) {
+            isLoading = true
+            errorMessage = null
+
+            try {
+                sections = currentLoadSections()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errorMessage = e.message
+                    ?: "Չհաջողվեց բեռնել բաժինները"
+            } finally {
+                isLoading = false
+            }
         }
     }
 
