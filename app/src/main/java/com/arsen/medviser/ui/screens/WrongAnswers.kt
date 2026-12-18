@@ -12,9 +12,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
-import com.arsen.medviser.components.BottomNavbar
-import com.arsen.medviser.components.CategoryCard
-import com.arsen.medviser.components.ScreenHeader
+import com.arsen.medviser.components.*
 import com.arsen.medviser.data.AnswerDto
 import com.arsen.medviser.data.QuestionDto
 import com.arsen.medviser.models.view.AuthViewClient

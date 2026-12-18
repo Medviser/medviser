@@ -3,7 +3,7 @@ package com.arsen.medviser
 import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -37,8 +37,6 @@ import com.arsen.medviser.ui.screens.StatsScreen
 import com.arsen.medviser.ui.screens.SubscriptionScreen
 import com.arsen.medviser.ui.screens.WrongAnswersScreen
 import androidx.compose.runtime.*
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import com.arsen.medviser.data.QuestionsApi
 import com.arsen.medviser.data.SpecialtyDto
 import kotlinx.coroutines.CancellationException
@@ -52,8 +50,6 @@ import com.arsen.medviser.models.view.BookmarksViewClient
 import android.os.SystemClock
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.ui.unit.dp
 import com.arsen.medviser.data.ExamsApi
 import com.arsen.medviser.data.ExamSessionDto
@@ -544,17 +540,14 @@ fun Navigation(authViewClient: AuthViewClient){
             ExamResultsScreen(
                 navController = navController,
                 authViewClient = authViewClient,
-
                 loadResults = {
                     val token = requireNotNull(
                         authViewClient.cachedJwt
                     )
-
                     examsApi.getResults(
                         authorization = "Bearer $token"
                     )
                 },
-
                 loadSpecialties = {
                     examSpecialtiesApi.getSpecialties()
                         .filter { it.questionCount > 0 }
@@ -907,17 +900,14 @@ fun Navigation(authViewClient: AuthViewClient){
                         )
                     )
                 },
-
                 submitAnswer = { token, request ->
                     answersApi.submitAnswer(
                         authorization = "Bearer $token",
-
                         request = request.copy(
                             mode = "review"
                         )
                     )
                 },
-
                 sendReport = { request, token ->
                     errorReportsApi.sendReport(
                         request = request,

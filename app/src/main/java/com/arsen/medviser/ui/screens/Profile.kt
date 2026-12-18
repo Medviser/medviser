@@ -91,32 +91,32 @@ fun ProfileScreen(
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    modifier = Modifier.size(100.dp),
-                    shape = RoundedCornerShape(50.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = if (fullName.isNotEmpty()) fullName.take(1).uppercase() else "A",
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                }
-                TextButton(onClick = {
-                    // TODO: Փոխել պրոֆիլի նկարը (գալերիայից կամ կամերայից)
-                }) {
-                    Text("Փոխել նկարը")
-                }
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
+//            Row(
+//                modifier = Modifier.fillMaxWidth(),
+//                horizontalArrangement = Arrangement.SpaceBetween,
+//                verticalAlignment = Alignment.CenterVertically
+//            ) {
+//                Surface(
+//                    modifier = Modifier.size(100.dp),
+//                    shape = RoundedCornerShape(50.dp),
+//                    color = MaterialTheme.colorScheme.primaryContainer
+//                ) {
+//                    Box(contentAlignment = Alignment.Center) {
+//                        Text(
+//                            text = if (fullName.isNotEmpty()) fullName.take(1).uppercase() else "A",
+//                            style = MaterialTheme.typography.headlineLarge,
+//                            color = MaterialTheme.colorScheme.onPrimaryContainer
+//                        )
+//                    }
+//                }
+//                TextButton(onClick = {
+//                    // TODO: Փոխել պրոֆիլի նկարը (գալերիայից կամ կամերայից)
+//                }) {
+//                    Text("Փոխել նկարը")
+//                }
+//            }
+//
+//            Spacer(modifier = Modifier.height(4.dp))
 
             OutlinedTextField(
                 value = fullName,

@@ -11,9 +11,13 @@ fun QuestionBookmarkButton(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
-    IconButton(
+    FilledIconButton (
         enabled = enabled,
-        onClick = onClick
+        onClick = onClick,
+        colors = IconButtonDefaults.filledIconButtonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
     ) {
         Icon(
             painter = painterResource(

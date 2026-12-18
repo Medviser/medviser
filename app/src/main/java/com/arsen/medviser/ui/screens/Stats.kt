@@ -21,8 +21,7 @@ import com.arsen.medviser.Screen
 import com.arsen.medviser.components.DashboardCardSmall
 import com.arsen.medviser.components.QuestionStats
 import com.arsen.medviser.components.ScreenHeader
-import com.arsen.medviser.components.stats.ActivityCalendarCard
-import com.arsen.medviser.components.stats.TopicStatCard
+import com.arsen.medviser.components.stats.*
 import com.arsen.medviser.data.AnswerDto
 import com.arsen.medviser.data.StatsUiData
 import com.arsen.medviser.models.view.AuthViewClient

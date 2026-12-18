@@ -16,13 +16,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import com.arsen.medviser.R
 import com.arsen.medviser.Screen
-import com.arsen.medviser.components.AuthButton
-import com.arsen.medviser.components.BottomNavbar
-import com.arsen.medviser.components.DashboardCard
-import com.arsen.medviser.components.DashboardCardSmall
-import com.arsen.medviser.components.ExamSetupDialog
-import com.arsen.medviser.components.Logomark
-import com.arsen.medviser.components.QuestionStats
+import com.arsen.medviser.components.*
 import com.arsen.medviser.data.SectionDto
 import com.arsen.medviser.models.view.AuthViewClient
 import kotlinx.coroutines.CancellationException

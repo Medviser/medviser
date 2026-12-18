@@ -15,8 +15,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.arsen.medviser.R
 import com.arsen.medviser.Screen
-import com.arsen.medviser.components.BottomNavbar
-import com.arsen.medviser.components.ScreenHeader
+import com.arsen.medviser.components.*
 import com.arsen.medviser.models.view.AuthViewClient
 
 @Composable

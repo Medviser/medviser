@@ -10,8 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.arsen.medviser.components.ResourceCard
-import com.arsen.medviser.components.ScreenHeaderWithSearch
+import com.arsen.medviser.components.*
 import kotlinx.coroutines.CancellationException
 
 data class ResourceUiItem(

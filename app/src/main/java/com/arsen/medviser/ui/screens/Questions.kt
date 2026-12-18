@@ -1,6 +1,7 @@
 package com.arsen.medviser.ui.screens
 
 import android.os.SystemClock
+import android.util.Log
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -9,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -16,12 +18,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.arsen.medviser.R
 import com.arsen.medviser.Screen
-import com.arsen.medviser.components.AnswerCard
-import com.arsen.medviser.components.AnswerSheet
-import com.arsen.medviser.components.AnswerStatus
-import com.arsen.medviser.components.ScreenHeader
-import com.arsen.medviser.components.ErrorReportDialog
-import com.arsen.medviser.components.QuestionBookmarkButton
+import com.arsen.medviser.components.*
 import com.arsen.medviser.data.QuestionDto
 import com.arsen.medviser.data.SubmitAnswerRequest
 import com.arsen.medviser.data.SubmitAnswerResponse
@@ -30,6 +27,7 @@ import com.arsen.medviser.data.ErrorReportDto
 import com.arsen.medviser.data.ErrorReportType
 import com.arsen.medviser.data.ExamAnswerDto
 import com.arsen.medviser.data.ExamResultDto
+import com.arsen.medviser.data.SoundPlayer
 import com.arsen.medviser.models.view.AuthViewClient
 import com.arsen.medviser.models.view.BookmarksViewClient
 import kotlinx.coroutines.CancellationException
@@ -282,6 +280,19 @@ fun QuestionsScreen(
     LaunchedEffect(currentQuestion?.id, reloadKey) {
         scrollState.scrollTo(0)
     }
+    val context = LocalContext.current.applicationContext
+
+    fun playAnswerSound(isCorrect: Boolean) {
+        try {
+            if (isCorrect) {
+                SoundPlayer.playCorrect(context)
+            } else {
+                SoundPlayer.playWrong(context)
+            }
+        } catch (e: Exception) {
+            Log.w("MedviserSound", "Sound playback failed", e)
+        }
+    }
 
     // Պատասխանի ընտրություն
     fun handleAnswer(
@@ -333,6 +344,7 @@ fun QuestionsScreen(
             selectedAnswers[question.id] = optionId
             isAnswerCorrect = optionId == correctOptionId
             showBottomSheet = true
+            playAnswerSound(isAnswerCorrect)
 
             return
         }
@@ -387,6 +399,8 @@ fun QuestionsScreen(
                 selectedAnswers[question.id] = optionId
                 isAnswerCorrect = response.isCorrect
                 showBottomSheet = true
+
+                playAnswerSound(isAnswerCorrect)
 
             } catch (e: CancellationException) {
                 throw e

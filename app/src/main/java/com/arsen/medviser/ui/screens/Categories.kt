@@ -10,9 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.arsen.medviser.Screen
-import com.arsen.medviser.components.BottomNavbar
-import com.arsen.medviser.components.CategoryCard
-import com.arsen.medviser.components.ScreenHeader
+import com.arsen.medviser.components.*
 import com.arsen.medviser.models.view.AuthViewClient
 
 data class SpecialtyUiItem (
