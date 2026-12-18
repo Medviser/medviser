@@ -7,6 +7,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Headers
 import retrofit2.http.POST
 
 @Keep
@@ -40,6 +41,42 @@ data class TokenResponse(
     @param:Json(name = "token") val token: String? = null
 )
 
+@Keep
+data class ChangePasswordRequest(
+    @param:Json(name = "currentPassword")
+    val currentPassword: String,
+
+    @param:Json(name = "newPassword")
+    val newPassword: String,
+
+    @param:Json(name = "revokeOtherSessions")
+    val revokeOtherSessions: Boolean = true
+)
+
+@Keep
+data class UpdateProfileRequest(
+    @param:Json(name = "name")
+    val name: String,
+
+    @param:Json(name = "firstName")
+    val firstName: String,
+
+    @param:Json(name = "lastName")
+    val lastName: String,
+
+    @param:Json(name = "specialty")
+    val specialty: String,
+
+    @param:Json(name = "professionalStatus")
+    val professionalStatus: String,
+
+    @param:Json(name = "workplace")
+    val workplace: String,
+
+    @param:Json(name = "registryNumber")
+    val registryNumber: String
+)
+
 interface KtorAuthApi {
     @POST("auth/login")
     suspend fun login(@Body request: LoginRequest): Response<ResponseBody>
@@ -61,8 +98,15 @@ interface KtorAuthApi {
     @POST("auth/logout")
     suspend fun logout(): Response<ResponseBody>
 
-    @GET("secret")
-    suspend fun getSecret(
-        @Header("Authorization") bearerToken: String
+    @Headers("Origin: https://medviser-web.arsen-2005.workers.dev")
+    @POST("auth/change-password")
+    suspend fun changePassword(
+        @Body request: ChangePasswordRequest
+    ): Response<ResponseBody>
+
+    @Headers("Origin: https://medviser-web.arsen-2005.workers.dev")
+    @POST("auth/update-profile")
+    suspend fun updateProfile(
+        @Body request: UpdateProfileRequest
     ): Response<ResponseBody>
 }

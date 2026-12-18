@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.arsen.medviser.R
+import com.arsen.medviser.Screen
 import com.arsen.medviser.components.ScreenHeader
 import com.arsen.medviser.models.view.AuthViewClient
 
@@ -24,84 +25,206 @@ fun ChangePasswordScreen(
     navController: NavController,
     authViewClient: AuthViewClient
 ) {
-    val scrollState = rememberScrollState()
+    var currentPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
 
-    var password by remember {mutableStateOf("")}
-    var isPasswordVisible by remember { mutableStateOf(false) }
-    var newPassword by remember {mutableStateOf("")}
-    var isNewPasswordVisible by remember { mutableStateOf(false) }
+    var revokeOtherSessions by remember {
+        mutableStateOf(true)
+    }
+
+    val isSubmitting = authViewClient.isSubmitting
+    val currentUser = authViewClient.currentUser
+
+    LaunchedEffect(Unit) {
+        authViewClient.clearMessages()
+
+        if (authViewClient.currentUser == null) {
+            authViewClient.refreshSession()
+        }
+    }
 
     Scaffold(
         topBar = {
-            ScreenHeader(title = "Փոխել գաղտնաբառը", navController = navController, isAuth = true, authViewClient = authViewClient)
+            ScreenHeader(
+                title = "Փոխել գաղտնաբառը",
+                navController = navController,
+                authViewClient = authViewClient
+            )
         }
     ) { innerPadding ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(scrollState)
-                .padding(
-                    top = innerPadding.calculateTopPadding(),
-                    bottom = innerPadding.calculateBottomPadding(),
-                    start = 16.dp,
-                    end = 16.dp
-                )
-                .consumeWindowInsets(innerPadding),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(innerPadding)
+                .padding(horizontal = 12.dp)
+                .consumeWindowInsets(innerPadding)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(Modifier.height(4.dp))
 
-            OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
-                label = { Text("Գաղտնաբառ *") },
-                modifier = Modifier.fillMaxWidth(),
-                visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    val icon = if (isPasswordVisible) painterResource(R.drawable.ic_visibility_off) else painterResource(R.drawable.ic_visibility)
-                    val description = if (isPasswordVisible) "Թաքցնել գաղտնաբառը" else "Ցուցադրել գաղտնաբառը"
-                    IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                        Icon(painter = icon, contentDescription = description)
+            if (currentUser == null) {
+                if (isSubmitting) {
+                    LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else {
+                    Text("Մուտք գործեք՝ գաղտնաբառը փոխելու համար")
+
+                    Button(
+                        onClick = {
+                            navController.navigate(Screen.AuthScreen.route)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Մուտք")
                     }
-                },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                shape = RoundedCornerShape(12.dp)
-            )
+                }
+            } else {
 
-            OutlinedTextField(
-                value = newPassword,
-                onValueChange = { newPassword = it },
-                label = { Text("Նոր գաղտնաբառ *") },
-                modifier = Modifier.fillMaxWidth(),
-                visualTransformation = if (isNewPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    val icon = if (isNewPasswordVisible) painterResource(R.drawable.ic_visibility_off) else painterResource(R.drawable.ic_visibility)
-                    val description = if (isNewPasswordVisible) "Թաքցնել գաղտնաբառը" else "Ցուցադրել գաղտնաբառը"
-                    IconButton(onClick = { isNewPasswordVisible = !isNewPasswordVisible }) {
-                        Icon(painter = icon, contentDescription = description)
-                    }
-                },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                shape = RoundedCornerShape(12.dp)
-            )
+                PasswordInput(
+                    value = currentPassword,
+                    onValueChange = { currentPassword = it },
+                    label = "Ներկայիս գաղտնաբառը *",
+                    enabled = !isSubmitting
+                )
 
-            Spacer(modifier = Modifier.height(8.dp))
+                PasswordInput(
+                    value = newPassword,
+                    onValueChange = { newPassword = it },
+                    label = "Նոր գաղտնաբառը *",
+                    enabled = !isSubmitting
+                )
 
-            Button(
-                onClick = {
-                    // TODO: Գաղտնաբառի փոփոխությունը
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(12.dp),
-            ) {
-                Text(text = "Փոխել գաղտնաբառը", fontSize = 16.sp)
+                PasswordInput(
+                    value = confirmPassword,
+                    onValueChange = { confirmPassword = it },
+                    label = "Կրկնել նոր գաղտնաբառը *",
+                    enabled = !isSubmitting
+                )
+
+                Text(
+                    text = "Նոր գաղտնաբառը պետք է պարունակի առնվազն 8 նիշ։",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Row(
+                    verticalAlignment =
+                        androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Checkbox(
+                        checked = revokeOtherSessions,
+                        enabled = !isSubmitting,
+                        onCheckedChange = {
+                            revokeOtherSessions = it
+                        }
+                    )
+
+                    Text("Դուրս գալ մյուս սարքերից")
+                }
+
+                authViewClient.errorMessage?.let {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 13.sp
+                    )
+                }
+
+                authViewClient.infoMessage?.let {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 13.sp
+                    )
+                }
+
+                Button(
+                    onClick = {
+                        authViewClient.changePassword(
+                            currentPassword = currentPassword,
+                            newPassword = newPassword,
+                            confirmPassword = confirmPassword,
+                            revokeOtherSessions = revokeOtherSessions,
+                            onSuccess = {
+                                currentPassword = ""
+                                newPassword = ""
+                                confirmPassword = ""
+                            }
+                        )
+                    },
+                    enabled = !isSubmitting &&
+                            currentPassword.isNotEmpty() &&
+                            newPassword.length >= 8 &&
+                            newPassword == confirmPassword,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        if (isSubmitting) {
+                            "Գաղտնաբառը փոխվում է…"
+                        } else {
+                            "Փոխել գաղտնաբառը"
+                        }
+                    )
+                }
             }
-
-            Spacer(modifier = Modifier.height(80.dp))
         }
     }
+}
+
+@Composable
+private fun PasswordInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    enabled: Boolean = true
+) {
+    var isVisible by remember { mutableStateOf(false) }
+
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        shape = RoundedCornerShape(12.dp),
+
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Password
+        ),
+
+        visualTransformation = if (isVisible) {
+            VisualTransformation.None
+        } else {
+            PasswordVisualTransformation()
+        },
+
+        trailingIcon = {
+            IconButton(
+                onClick = { isVisible = !isVisible }
+            ) {
+                Icon(
+                    painter = painterResource(
+                        if (isVisible) {
+                            R.drawable.ic_visibility_off
+                        } else {
+                            R.drawable.ic_visibility
+                        }
+                    ),
+                    contentDescription = if (isVisible) {
+                        "Թաքցնել գաղտնաբառը"
+                    } else {
+                        "Ցուցադրել գաղտնաբառը"
+                    }
+                )
+            }
+        }
+    )
 }

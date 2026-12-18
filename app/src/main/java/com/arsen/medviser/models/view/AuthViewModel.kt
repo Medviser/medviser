@@ -14,11 +14,20 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import retrofit2.Retrofit
+import com.arsen.medviser.data.ChangePasswordRequest
+import com.arsen.medviser.data.UpdateProfileRequest
+import kotlinx.coroutines.CancellationException
 
 data class AuthUser(
     val id: String,
     val email: String,
-    val name: String
+    val name: String,
+    val firstName: String = "",
+    val lastName: String = "",
+    val specialty: String = "",
+    val professionalStatus: String = "",
+    val workplace: String = "",
+    val registryNumber: String = ""
 )
 
 class AuthViewClient(
@@ -182,49 +191,67 @@ class AuthViewClient(
         }
     }
 
-    fun refreshSession() {
-        scope.launch {
-            isSubmitting = true
+    private suspend fun refreshAccountData(): Boolean {
+        return try {
+            val res = api.getSession()
 
-            try {
-                val res = api.getSession()
-                if (res.isSuccessful) {
-                    val parsed = parseUserFromJson(res.body()?.string())
+            if (res.isSuccessful) {
+                val parsed = parseUserFromJson(
+                    res.body()?.string()
+                )
 
-                    currentUser = parsed
+                currentUser = parsed
 
-                    if (parsed != null) {
-                        val tokenRes = api.getJwtToken()
+                if (parsed != null) {
+                    val tokenRes = api.getJwtToken()
 
-                        cachedJwt = if (tokenRes.isSuccessful) {
-                            tokenRes.body()?.token
-                        } else {
-                            null
-                        }
+                    cachedJwt = if (tokenRes.isSuccessful) {
+                        tokenRes.body()?.token
                     } else {
-                        cachedJwt = null
+                        tokenRes.errorBody()?.close()
+                        null
                     }
-                } else if (res.code() == 401) {
+
+                    !cachedJwt.isNullOrBlank()
+                } else {
+                    cachedJwt = null
+                    false
+                }
+
+            } else {
+                res.errorBody()?.close()
+
+                if (res.code() == 401) {
                     currentUser = null
                     cachedJwt = null
                 }
-            } catch (_: Exception) {
-                // Ժամանակավոր ցանցային սխալի դեպքում
-                // չենք ջնջում session-ի local վիճակը։
+
+                false
+            }
+
+        } catch (e: CancellationException) {
+            throw e
+
+        } catch (e: Exception) {
+            Log.e(
+                "MedviserAuth",
+                "Session refresh failed",
+                e
+            )
+
+            false
+        }
+    }
+
+    fun refreshSession() {
+        scope.launch {
+            isSubmitting = true
+            try {
+                refreshAccountData()
             } finally {
                 isSubmitting = false
             }
         }
-    }
-
-    suspend fun fetchSecret(): String? {
-        val token = cachedJwt ?: run {
-            val tokenRes = api.getJwtToken()
-            if (tokenRes.isSuccessful) tokenRes.body()?.token?.also { cachedJwt = it } else null
-        } ?: return null
-
-        val secretRes = api.getSecret("Bearer $token")
-        return if (secretRes.isSuccessful) secretRes.body()?.string() else null
     }
 
     fun logout() {
@@ -234,8 +261,6 @@ class AuthViewClient(
             infoMessage = null
             try {
                 api.logout()
-            } catch (_: Exception) {
-                // Նույնիսկ ցանցային խնդրի դեպքում մաքրում ենք local session վիճակը
             } finally {
                 currentUser = null
                 cachedJwt = null
@@ -245,19 +270,190 @@ class AuthViewClient(
         }
     }
 
+    fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+        confirmPassword: String,
+        revokeOtherSessions: Boolean = true,
+        onSuccess: () -> Unit = {}
+    ) {
+        if (isSubmitting) return
+
+        clearMessages()
+
+        if (currentUser == null) {
+            errorMessage = "Խնդրում ենք մուտք գործել"
+            return
+        }
+
+        if (currentPassword.isEmpty()) {
+            errorMessage = "Մուտքագրեք ներկայիս գաղտնաբառը"
+            return
+        }
+
+        if (newPassword.length < 8) {
+            errorMessage = "Նոր գաղտնաբառը պետք է պարունակի առնվազն 8 նիշ"
+            return
+        }
+
+        if (newPassword != confirmPassword) {
+            errorMessage = "Գաղտնաբառերը չեն համընկնում"
+            return
+        }
+
+        if (currentPassword == newPassword) {
+            errorMessage = "Նոր գաղտնաբառը պետք է տարբերվի ներկայիս գաղտնաբառից"
+            return
+        }
+
+        scope.launch {
+            isSubmitting = true
+
+            try {
+                val res = api.changePassword(
+                    ChangePasswordRequest(
+                        currentPassword = currentPassword,
+                        newPassword = newPassword,
+                        revokeOtherSessions = revokeOtherSessions
+                    )
+                )
+
+                if (res.isSuccessful) {
+                    res.body()?.close()
+
+                    cachedJwt = null
+
+                    infoMessage = "Գաղտնաբառը հաջողությամբ փոխվեց"
+
+                    onSuccess()
+
+                    if (!refreshAccountData()) {
+                        infoMessage =
+                            "Գաղտնաբառը փոխվեց, սակայն չհաջողվեց թարմացնել session-ը"
+                    }
+                } else {
+                    errorMessage = parseErrorMessage(
+                        res.code(),
+                        res.errorBody()?.string()
+                    )
+                }
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: Exception) {
+                errorMessage = e.message
+                    ?: "Չհաջողվեց փոխել գաղտնաբառը"
+
+            } finally {
+                isSubmitting = false
+            }
+        }
+    }
+
+    fun updateProfile(
+        firstName: String,
+        lastName: String,
+        specialty: String,
+        professionalStatus: String,
+        workplace: String,
+        registryNumber: String
+    ) {
+        if (isSubmitting) return
+
+        clearMessages()
+
+        if (currentUser == null) {
+            errorMessage = "Խնդրում ենք մուտք գործել"
+            return
+        }
+
+        val cleanFirstName = firstName.trim()
+        val cleanLastName = lastName.trim()
+
+        if (cleanFirstName.isBlank() || cleanLastName.isBlank()) {
+            errorMessage = "Լրացրեք անունը և ազգանունը"
+            return
+        }
+
+        val fullName = "$cleanFirstName $cleanLastName"
+
+        scope.launch {
+            isSubmitting = true
+
+            try {
+                val res = api.updateProfile(
+                    UpdateProfileRequest(
+                        name = fullName,
+                        firstName = cleanFirstName,
+                        lastName = cleanLastName,
+                        specialty = specialty.trim(),
+                        professionalStatus = professionalStatus.trim(),
+                        workplace = workplace.trim(),
+                        registryNumber = registryNumber.trim()
+                    )
+                )
+
+                if (res.isSuccessful) {
+                    res.body()?.close()
+
+                    infoMessage = if (refreshAccountData()) {
+                        "Պրոֆիլը հաջողությամբ թարմացվեց"
+                    } else {
+                        "Փոփոխությունները պահպանվեցին, սակայն չհաջողվեց ամբողջությամբ թարմացնել session-ը"
+                    }
+                } else {
+                    errorMessage = parseErrorMessage(
+                        res.code(),
+                        res.errorBody()?.string()
+                    )
+                }
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: Exception) {
+                errorMessage = e.message
+                    ?: "Չհաջողվեց թարմացնել պրոֆիլը"
+
+            } finally {
+                isSubmitting = false
+            }
+        }
+    }
+
     private fun parseUserFromJson(rawJson: String?): AuthUser? {
         if (rawJson.isNullOrBlank()) return null
+
         return try {
             val root = JSONObject(rawJson)
             val userObj = root.optJSONObject("user") ?: root
-            val id = userObj.optString("id").orEmpty()
-            val name = userObj.optString("name").orEmpty()
-            val email = userObj.optString("email").orEmpty()
-            if (id.isNotBlank() || email.isNotBlank()) {
-                AuthUser(id = id, email = email, name = name)
-            } else {
-                null
+
+            fun readField(key: String): String {
+                return if (userObj.isNull(key)) {
+                    ""
+                } else {
+                    userObj.optString(key, "")
+                }
             }
+
+            val id = readField("id")
+
+            if (id.isBlank()) {
+                return null
+            }
+
+            AuthUser(
+                id = id,
+                email = readField("email"),
+                name = readField("name"),
+                firstName = readField("firstName"),
+                lastName = readField("lastName"),
+                specialty = readField("specialty"),
+                professionalStatus = readField("professionalStatus"),
+                workplace = readField("workplace"),
+                registryNumber = readField("registryNumber")
+            )
         } catch (_: Exception) {
             null
         }

@@ -77,7 +77,6 @@ fun SettingsScreen(
         )
     }
 
-    var showDeleteDialog by remember { mutableStateOf(false) }
     val currentUser = authViewClient.currentUser
     val isAuthenticated = currentUser != null
 
@@ -266,56 +265,7 @@ fun SettingsScreen(
 //                    )
 //                }
 //            )
-            HorizontalDivider(thickness = 2.dp)
-            FilledTonalButton(
-                onClick = { showDeleteDialog = true },
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Ջնջել հաշիվը")
-            }
             Spacer(modifier = Modifier.height(4.dp))
         }
-    }
-
-    if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = {
-                showDeleteDialog = false
-            },
-            title = {
-                Text("Ջնջե՞լ հաշիվը")
-            },
-            text = {
-                Text(
-                    "Հաշիվը և դրա հետ կապված տվյալները կջնջվեն։ Այս գործողությունը հնարավոր չէ հետարկել։"
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteDialog = false
-                        // TODO: Կանչել հաշվի ջնջման Backend API-ն
-                    }
-                ) {
-                    Text(
-                        text = "Ջնջել",
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteDialog = false
-                    }
-                ) {
-                    Text("Չեղարկել")
-                }
-            }
-        )
     }
 }
